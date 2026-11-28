@@ -78,8 +78,8 @@ function memStore(): KeyValueStore {
 
 describe("chapters and mission transitions", () => {
   it("names five chapters in order", () => {
-    expect(CHAPTERS.map((c) => c.n)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(CHAPTERS.slice(1).map((c) => c.title)).toEqual(["The Lost Signal", "Beneath the Red", "Echoes Above", "A Place to Call Home", "Built to Explore"]);
+    expect(CHAPTERS.map((c) => c.n)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]); // Phase 6 adds Chapters 6-8
+    expect(CHAPTERS.slice(1, 6).map((c) => c.title)).toEqual(["The Lost Signal", "Beneath the Red", "Echoes Above", "A Place to Call Home", "Built to Explore"]);
   });
 
   it("maps objective stages to chapters", () => {
@@ -368,7 +368,7 @@ describe("cosmetics", () => {
     toggleCosmetic(s, "patch");
     expect(lookOf(s).wear).not.toContain("patch");
     expect(COSMETIC_ORDER.length).toBeGreaterThanOrEqual(3);
-    expect(COSMETIC_ORDER.length).toBeLessThanOrEqual(5);
+    expect(COSMETIC_ORDER.length).toBeLessThanOrEqual(6); // Phase 6 adds the survey trim
   });
 
   it("built equipment shows on Laika automatically", () => {

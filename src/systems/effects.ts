@@ -6,6 +6,32 @@ import type { Cost, ItemId } from "../data/items";
 import type { TIPS } from "../data/story";
 
 export type WorldEvent =
+  // Phase 6
+  | "activityDone"
+  | "r2Signal"
+  | "r2Restored"
+  | "r2Scan"
+  | "r2Hold"
+  | "r2Link"
+  | "r2React"
+  | "stormStart"
+  | "sheltered"
+  | "stormEnd"
+  | "lightsOn"
+  | "borealOpen"
+  | "roofOpen"
+  | "lookout"
+  | "obsPower"
+  | "dishTurn"
+  | "dishAligned"
+  | "contact"
+  | "padLight"
+  | "padMarker"
+  | "shipLanding"
+  | "ending"
+  | "viewpoint"
+  | "chime"
+  | "garden"
   // Phase 5
   | "crafted"
   | "m5Brief"

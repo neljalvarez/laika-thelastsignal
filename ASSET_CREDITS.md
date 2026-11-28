@@ -55,6 +55,22 @@ them in the new context yet).
   in `src/art/laika.ts` / `registerTextures.ts`, and four habitat souvenirs (sample shelf, mission patch, photo,
   rover model) in `src/art/baseProps.ts`. Phase 5 adds no sounds, images, fonts or libraries.
 
+- **Phase 6 art** is drawn in code as well (`src/art/phase6Props.ts`, `EndingScene.ts`):
+  - Rover R-2: 5 eye shapes × 2 wheel frames, and its symbols;
+  - the northern machines (navigation lights, crawler, panels, consoles, pad lights, the frosted instruments,
+    the scanner);
+  - the observatory dome and its far silhouette, an original round "Lantern Network" badge (a dog head in a
+    helmet with a star);
+  - the recovery ship, an astronaut built from simple shapes, Earth and Mars as circles;
+  - five habitat souvenirs.
+
+  The north backdrop is the ridge backdrop recoloured on canvas. The user's reference mockup (an image of Laika,
+  R-2 and a research device) was used only as mood inspiration. Its HUD (hearts, battery, permanent portraits)
+  was deliberately **not** adopted: Phase 5 keeps the screen minimal. Phase 6 adds no sound files, no images,
+  no fonts and no libraries. R-2 reuses the existing synthesized rover beep. The storm reuses the ridge wind.
+  The ending reuses the existing "ending" music track.
+- **Dedication.** The ending's dedication is text only, with no historical photographs.
+
 ## Fonts and libraries
 
 | Package | Licence | Role |
@@ -89,6 +105,9 @@ Every fact in the game is short and simplified. Sources checked on 2026-11-25:
 | **Phase 4 (journal, Energy Storage):** Perseverance has two rechargeable lithium-ion batteries for moments when demand is higher than its generator's output | [NASA JPL, Mars 2020 landing press kit: Power](https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/spacecraft/power) and the launch press kit's power page |
 | **Phase 4 (journal, Growing Plants):** NASA's Veggie grows lettuce under LEDs on the space station; astronauts ate red romaine grown there in 2015 | [NASA, Veggie fact sheet (PDF)](https://www.nasa.gov/wp-content/uploads/2019/04/veggie_fact_sheet_508.pdf); NASA technical report on the VEG-01 'Outredgeous' red romaine tests ([NTRS 20160004060](https://ntrs.nasa.gov/citations/20160004060)) |
 | **Phase 4 (journal, Radiation Protection):** Curiosity's RAD measured less radiation next to a tall cliff that blocked part of the sky | [NASA, How NASA's Curiosity Rover Is Making Mars Safer for Astronauts](https://www.nasa.gov/missions/mars-science-laboratory/how-nasas-curiosity-rover-is-making-mars-safer-for-astronauts/) |
+| **Phase 6 (journal, Water and Ice; frost-corridor log):** Mars' north polar cap is water ice, with layered deposits of dusty ice kilometres thick and about 1,000 km across | [NASA, North Polar Layers of Mars](https://www.nasa.gov/image-article/north-polar-layers-of-mars/); [NASA/JPL, PIA07118 North Polar Layers](https://www.jpl.nasa.gov/images/pia07118-north-polar-layers) (the north cap is frozen water; the south cap is mostly frozen carbon dioxide) |
+| **Phase 6 (journal, Solar Energy):** dust storms and dust on panels reduce solar power (InSight) | Same InSight article as Phase 4 |
+| **Phase 6 (everything else):** the Lantern Search Network, its 88-minute window, Boreal-3, the observatory, the navigation lights, Rover R-2's mission, the recovery ship and the rescue are **fiction**. The game's day cycle is accelerated fiction (a real sol is about 24 h 40 min). | — |
 | **Phase 4 (journal, Communications):** commands take between about 3 and 22 minutes to reach Perseverance | [NASA Science, Speaking Percy's Language: How to Talk so Perseverance Will Listen](https://science.nasa.gov/missions/mars-2020-perseverance/speaking-percys-language-how-to-talk-so-perseverance-will-listen/) |
 | **Phase 4 (journal):** hematite blueberries, ice under the ground, the Mars Relay Network | The Phase 1 and Phase 3 sources above, reused |
 

@@ -134,9 +134,15 @@ async def until_row(bot, row, tries=4, key="ArrowLeft", steer=230):
 
 
 async def m02_station_to_depths(bot, pg, shots=True):
-    await bot.walk_to(231)
-    await bot.interact("beacon")
-    await pg.wait_for_timeout(400)
+    # Phase 5+: the relay logs arrive by radio a moment after Mission 01 (no console needed); wait for them.
+    for _ in range(60):
+        if (await S(pg))["flags"].get("m2Briefed"):
+            break
+        await pg.wait_for_timeout(300)
+    if not (await S(pg))["flags"].get("m2Briefed"):
+        await bot.walk_to(231)
+        await bot.interact("beacon")
+        await pg.wait_for_timeout(400)
     await bot.close_trans()
     await bot.walk_to(226)
     await bot.interact("station_lift")

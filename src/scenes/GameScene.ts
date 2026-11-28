@@ -49,6 +49,15 @@ import { workbenchCard } from "../ui/CraftingUI";
 import { EQUIPMENT, type EquipmentId } from "../data/equipment";
 import { workbenchCards } from "../systems/crafting";
 import { journalCard, type JournalTab } from "../ui/JournalUI";
+// ---- Phase 6 ----
+import { CompanionView } from "../game/CompanionView";
+import { WeatherView } from "../game/WeatherView";
+import { NORTH_INTERIORS } from "../data/regions/northernFrontier";
+import { WEATHER } from "../data/weather";
+import { ACTIVITIES } from "../data/activities";
+import { endStorm, enterObservatory, enterShelter } from "../systems/campaign";
+import { ReactionGate } from "../systems/companion";
+import { advanceClock, environment, stormActive, weatherLook } from "../systems/weather";
 
 type MenuMode = "none" | "pause" | "settings" | "confirm" | "complete" | "controls" | "map" | "base";
 
@@ -151,6 +160,13 @@ export class GameScene extends Phaser.Scene {
   private lastTransClosedAt = -99999;
   private grid!: WorldGrid;
   private wp: Waypoint | null = null;
+  // Phase 6
+  private companion: CompanionView | null = null;
+  private weatherView: WeatherView | null = null;
+  private envAt = 0;
+  private r2Gate = new ReactionGate();
+  private shelteredAt = 0;
+  private endingStarted = false;
   private wpAt = 0;
   private wpMarker!: Phaser.GameObjects.Image;
   /** A destination picked on the map (guidance only; never skips a requirement). */
@@ -222,6 +238,13 @@ export class GameScene extends Phaser.Scene {
       this.lighting.reflective = this.world.reflective;
       for (const g of this.objects.glintPoints) this.lighting.addGlint(g.x, g.y);
     }
+    // Phase 6: the sky's mood, and R-2 next to Laika once restored.
+    this.weatherView = new WeatherView(this);
+    this.applyWeather(true);
+    this.companion = null;
+    this.endingStarted = false;
+    this.shelteredAt = 0;
+    if (this.state.flags.r2Restored && !this.tutorial) this.spawnCompanion();
     this.player.setBoots(this.state.abilities.thrusters);
     this.player.airJumpLimit = (used) => (this.tutorial ? 1 : airJumpLimit(this.state, this.mode(), used));
     if (this.mapDef.id === "surface") this.baseView = new BaseView(this, () => svc().settings.reducedMotion);
@@ -282,6 +305,10 @@ export class GameScene extends Phaser.Scene {
       this.lighting = null;
       this.baseView?.destroy();
       this.baseView = null;
+      this.companion?.destroy();
+      this.companion = null;
+      this.weatherView?.destroy();
+      this.weatherView = null;
     });
     input.onMap = () => this.toggleMap();
     ui.onMapButton = () => this.toggleMap();
@@ -334,6 +361,8 @@ export class GameScene extends Phaser.Scene {
         tracking: () => !!this.tracking,
         teleport: (col: number, row: number) => this.player.placeAt(col * TILE + 8, row * TILE),
         map: () => this.mapDef.id,
+        r2: () => (this.companion ? { x: this.companion.x, feetY: this.companion.feetY, col: Math.floor(this.companion.x / TILE), row: Math.floor((this.companion.feetY - 1) / TILE), hold: this.companion.holdX } : null),
+        env: () => environment(this.state),
         waypoint: () => (this.wp ? { ...this.wp, markerShown: this.wpMarker.visible, arrowShown: this.guide.visible } : null),
         discovered: () => this.state.discovered,
         mapOpen: () => this.menu === "map",
@@ -382,7 +411,10 @@ export class GameScene extends Phaser.Scene {
     this.state.playTimeMs += delta;
     // Phase 4: the base simulation runs only during free play (never in menus, transmissions,
     // camera focus, travel or Mission 00), on a fixed step that clamps big frame gaps.
-    if (!locked && !ui.transmissionOpen && !this.tutorial && !this.transitioning) this.tickEngineering(delta);
+    if (!locked && !ui.transmissionOpen && !this.tutorial && !this.transitioning) {
+      this.tickEngineering(delta);
+      advanceClock(this.state, delta);
+    }
 
     const t = this.tutorial;
     const carryingModule = this.state.inventory.commsModule > 0 && !this.state.flags.moduleInstalled && !t;
@@ -433,6 +465,14 @@ export class GameScene extends Phaser.Scene {
     );
     this.world.updateParallax(this.cameras.main);
     this.baseView?.update(delta, this.player.feetY > 25 * TILE);
+    if (this.companion) {
+      this.companion.update({ x: this.player.x, feetY: this.player.feetY, facing: this.player.facing }, time, delta, { glow: this.mapDef.theme.dark });
+    }
+    if (time >= this.envAt) {
+      this.envAt = time + 500;
+      this.applyWeather(false);
+      if (!t && !locked) this.phase6Checks(time);
+    }
     if (this.lighting) {
       this.lighting.update(this.cameras.main, {
         x: this.player.x,
@@ -875,6 +915,8 @@ export class GameScene extends Phaser.Scene {
       if (Math.abs(p.x - this.player.x) < 52 && Math.abs(p.y - this.player.feetY) < 30) near = o;
     }
     this.applyEffects(barkEffects(near, this.state), near ?? this.mapDef.objects[0]);
+    // Phase 6: R-2 tilts its camera at a bark (now and then).
+    if (this.companion && Math.abs(this.companion.x - this.player.x) < 80) this.r2React("bark");
   }
 
   // ------------------------------------------------------------------
@@ -1319,7 +1361,220 @@ export class GameScene extends Phaser.Scene {
       case "m5Complete":
         audio.sfx("power");
         break;
+      // ---- Phase 6 ----
+      default:
+        this.phase6Event(ev, objectId);
+        break;
     }
+  }
+
+  // ------------------------------------------------------------------
+  // Phase 6: R-2, weather, the north and the ending
+  // ------------------------------------------------------------------
+
+  private spawnCompanion(): void {
+    const { audio, ui, settings } = svc();
+    this.companion = new CompanionView(
+      this,
+      this.grid,
+      { x: this.player.x, feetY: this.player.feetY, facing: this.player.facing },
+      (name) => audio.sfx(name),
+      (text) => ui.caption(text),
+    );
+    this.companion.reducedMotion = settings.reducedMotion;
+    // R-2 keeps holding the Boreal-3 panel until the door is open.
+    if (this.state.flags.northDoorR2 && !this.state.flags.northDoorOpen && this.mapDef.id === "north") this.companion.holdX = objectPos(objectById("boreal_r2")!).x;
+  }
+
+  private applyWeather(instant: boolean): void {
+    const { settings } = svc();
+    const env = environment(this.state);
+    this.weatherView?.apply(
+      weatherLook(env, { stableLighting: settings.stableLighting, reducedWeather: settings.weatherFx === "reduced", reducedMotion: settings.reducedMotion, dark: this.mapDef.theme.dark }),
+      instant,
+    );
+    // (Storm wind: regions() switches to the stronger ridge wind outdoors while the storm blows.)
+  }
+
+  private inRect(r: { x0: number; x1: number; y0: number; y1: number }): boolean {
+    const c = Math.floor(this.player.x / TILE);
+    const row = Math.floor((this.player.feetY - 1) / TILE);
+    return c >= r.x0 && c <= r.x1 && row >= r.y0 && row <= r.y1;
+  }
+
+  /** Phase 6 checks that depend on where Laika is (run twice a second). */
+  private phase6Checks(time: number): void {
+    const f = this.state.flags;
+    const anchor = objectById("beacon") ?? this.mapDef.objects[0];
+    if (this.mapDef.id === "surface" && stormActive(this.state)) {
+      // The survey tunnel and the cavern under the mesa are the storm shelter.
+      if (!f.stormSheltered && this.inRect({ x0: 123, x1: 151, y0: 26, y1: 31 })) {
+        this.applyEffects(enterShelter(this.state), anchor);
+        this.shelteredAt = time;
+        this.player.playScripted("lieDown", WEATHER.shelterRestMs, time);
+        this.companion?.react("rest", time);
+      }
+      if (f.stormSheltered && !f.stormDone && this.shelteredAt === 0) this.shelteredAt = time;
+      if (f.stormSheltered && !f.stormDone && time - this.shelteredAt > WEATHER.shelterRestMs) {
+        this.applyEffects(endStorm(this.state), anchor);
+      }
+    }
+    if (this.mapDef.id === "north" && f.lookoutReached && !f.obsEntered && this.inRect(NORTH_INTERIORS.observatory)) {
+      this.applyEffects(enterObservatory(this.state), anchor);
+    }
+  }
+
+  private r2React(key: string, force = false): void {
+    if (!this.companion) return;
+    if (this.r2Gate.allow(key, this.time.now, force)) this.companion.react(key, this.time.now);
+  }
+
+  private phase6Event(ev: WorldEvent, objectId: string): void {
+    const { ui, audio, settings } = svc();
+    const o = objectById(objectId);
+    const ox = o ? objectPos(o).x : this.player.x;
+    switch (ev) {
+      case "r2Restored": {
+        this.objects.syncFromState(this.state);
+        this.spawnCompanion();
+        if (this.companion && o) {
+          this.companion.body.x = ox;
+          this.companion.setEyes("sleepy", this.time.now, 900);
+          this.time.delayedCall(900, () => this.companion?.react("discovery", this.time.now));
+          this.time.delayedCall(2000, () => this.companion?.showSymbol("♥"));
+        }
+        this.player.playScripted("wag", 1600, this.time.now);
+        audio.sfx("power");
+        break;
+      }
+      case "r2Scan":
+      case "r2Link":
+        this.companion?.doTask(ox, "scan", 1500);
+        this.companion?.showSymbol("◎");
+        audio.sfx("beep");
+        ui.caption("R-2 scanning");
+        break;
+      case "r2Hold":
+        if (this.companion) this.companion.holdX = ox;
+        this.companion?.showSymbol("!");
+        audio.sfx("beep");
+        break;
+      case "r2React":
+      case "chime":
+        this.r2React(ev === "chime" ? "bark" : "discovery", true);
+        if (ev === "chime") ui.caption("The wind sensor chimes");
+        break;
+      case "stormStart":
+        ui.caption("Wind rising");
+        this.r2React("storm", true);
+        this.applyWeather(false);
+        break;
+      case "sheltered":
+        ui.caption("Wind howling outside");
+        break;
+      case "stormEnd":
+        ui.caption("The wind dies down");
+        this.r2React("discovery", true);
+        this.applyWeather(false);
+        break;
+      case "lightsOn": {
+        // The strong visual moment: the lights come on one by one across the field.
+        const posts = ["navlight_1", "navlight_2", "navlight_3", "navlight_4"];
+        posts.forEach((id, i) =>
+          this.time.delayedCall(settings.reducedMotion ? 0 : 250 + i * 350, () => {
+            this.objects.syncFromState(this.state);
+            const p = objectById(id);
+            if (p) this.objects.sparkleAt(objectPos(p).x, objectPos(p).y - 30, 6);
+            audio.sfx("checkpoint", { pitch: 1 + i * 0.12 });
+          }),
+        );
+        this.time.delayedCall(settings.reducedMotion ? 100 : 1800, () => {
+          this.r2React("landmark", true);
+          this.player.playScripted("celebrate", 1200, this.time.now);
+        });
+        break;
+      }
+      case "borealOpen":
+        if (this.companion) this.companion.holdX = null;
+        this.syncWorldGroups(true);
+        audio.sfx("door");
+        break;
+      case "roofOpen":
+        this.syncWorldGroups(true);
+        audio.sfx("door");
+        break;
+      case "lookout":
+        this.syncWorldGroups(false);
+        this.r2React("landmark", true);
+        break;
+      case "obsPower":
+        audio.sfx("power");
+        this.objects.syncFromState(this.state);
+        break;
+      case "dishTurn":
+      case "dishAligned":
+      case "padLight":
+      case "padMarker":
+        this.objects.syncFromState(this.state);
+        if (ev === "dishAligned") audio.sfx("power");
+        break;
+      case "contact":
+        audio.sfx("power");
+        this.r2React("discovery", true);
+        break;
+      case "shipLanding": {
+        const ship = objectById("rescue_ship")!;
+        const p = objectPos(ship);
+        this.objects.shipHidden = true;
+        this.objects.syncFromState(this.state);
+        const img = this.add.image(p.x, p.y - (settings.reducedMotion ? 40 : 260), "rescue_ship").setOrigin(0.5, 1).setDepth(DEPTH.props);
+        const flame = this.add.image(p.x, img.y, "glow").setTint(0xffb070).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.fx).setScale(0.8);
+        ui.caption("Engines roaring");
+        this.tweens.add({
+          targets: img,
+          y: p.y,
+          duration: settings.reducedMotion ? 300 : 3600,
+          ease: "Sine.easeOut",
+          onUpdate: () => flame.setPosition(img.x, img.y + 4),
+          onComplete: () => {
+            img.destroy();
+            flame.destroy();
+            this.objects.shipHidden = false;
+            this.objects.syncFromState(this.state);
+            this.r2React("landmark", true);
+          },
+        });
+        this.focusAt(p.x, p.y - 60);
+        break;
+      }
+      case "ending":
+        this.startEnding();
+        break;
+      case "viewpoint":
+        this.r2React("landmark");
+        break;
+      case "garden":
+        this.r2React("greenhouse", true);
+        break;
+      case "activityDone": {
+        const a = ACTIVITIES.find((x) => x.id === objectId);
+        if (a) ui.toast(`${a.name}: done!`, "good", undefined, "milestone");
+        this.refreshLook();
+        break;
+      }
+    }
+  }
+
+  private startEnding(): void {
+    if (this.endingStarted) return;
+    this.endingStarted = true;
+    this.transitioning = true;
+    this.save();
+    const { ui } = svc();
+    ui.setPrompt(null);
+    ui.clearTouch();
+    this.cameras.main.fadeOut(900, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start("ending", { state: this.state, replay: this.state.flags.storyComplete }));
   }
 
   // ------------------------------------------------------------------
@@ -1449,6 +1704,7 @@ export class GameScene extends Phaser.Scene {
     cam.fadeOut(ms, 0, 0, 0);
     this.time.delayedCall(ms, () => {
       this.teleport(to[0] * TILE + 8, to[1] * TILE);
+      this.companion?.snap({ x: this.player.x, feetY: this.player.feetY, facing: this.player.facing });
       cam.fadeIn(ms, 0, 0, 0);
       this.regions();
       this.discoverHere(false);
@@ -1692,7 +1948,14 @@ export class GameScene extends Phaser.Scene {
     input.flush();
     const facing = this.player.facing;
     const go = () => this.scene.restart({ state: this.state, isNew: false, arrival: connection, facing } satisfies GameSceneData);
-    ui.caption(c.id === "skyline" ? "Cable car humming" : c.id === "northGate" ? "Hatch clanking" : "Lift whirring");
+    ui.caption(c.id === "skyline" ? "Cable car humming" : c.id === "northGate" ? "Hatch clanking" : c.id === "crawler" ? "Crawler engine" : "Lift whirring");
+    if (c.id === "crawler") {
+      // A short, cinematic jump over 1,200 km (Laika does not walk it).
+      ui.showTravel(map === "north" ? "1,200 km north..." : "Back home to the south...", settings.reducedMotion ? 900 : 2600);
+      this.cameras.main.fadeOut(settings.reducedMotion ? 120 : 400, 0, 0, 0);
+      this.time.delayedCall(settings.reducedMotion ? 900 : 2400, go);
+      return;
+    }
     svc().audio.sfx("door");
     if (settings.reducedMotion) this.time.delayedCall(120, go);
     else {
@@ -1850,6 +2113,7 @@ export class GameScene extends Phaser.Scene {
         if (first) {
           svc().audio.sfx("checkpoint");
           svc().ui.toast(`Checkpoint: ${o.label ?? ""}`, "good");
+          this.r2React("checkpoint");
           this.objects.sparkleAt(p.x, p.y - 26, 6);
         }
         this.save();
@@ -1885,7 +2149,8 @@ export class GameScene extends Phaser.Scene {
       this.save();
     }
     const theme = this.mapDef.theme.ambience;
-    const kind = theme === "depths" ? "depths" : theme === "ridge" ? "ridge" : inShip ? "ship" : inStation ? "station" : "outside";
+    const storm = stormActive(this.state) && !this.state.flags.stormSheltered && this.mapDef.id === "surface" && !inShip && !inStation;
+    const kind = theme === "depths" ? "depths" : theme === "ridge" || storm ? "ridge" : inShip ? "ship" : inStation ? "station" : "outside";
     const nearOutpost = this.mapDef.id === "surface" && isPowered(this.state) && col >= 30 && col <= 85 ? 1 : this.mapDef.id === "depths" && this.state.flags.circuitRestored ? 1 : 0;
     const k = `${kind}|${nearOutpost}`;
     if (k !== this.ambienceKey) {

@@ -79,7 +79,7 @@ export const GEAR = {
   surveyLampRadius: 1.35,
 } as const;
 
-export type CosmeticId = "stripe" | "patch" | "trimBlue" | "packCopper" | "collarStar";
+export type CosmeticId = "stripe" | "patch" | "trimBlue" | "packCopper" | "collarStar" | "trimMint";
 
 export interface CosmeticDef {
   id: CosmeticId;
@@ -94,6 +94,8 @@ export const COSMETICS: Record<CosmeticId, CosmeticDef> = {
   trimBlue: { id: "trimBlue", name: "Ridge Blue Trim", how: "Find every Golden Treat" },
   packCopper: { id: "packCopper", name: "Copper Backpack", how: "Collect every rock sample" },
   collarStar: { id: "collarStar", name: "Star Collar", how: "Fill 8 journal pages" },
+  // Phase 6: the rover survey's reward.
+  trimMint: { id: "trimMint", name: "Survey Trim", how: "Finish R-2's rock survey" },
 };
 
-export const COSMETIC_ORDER: CosmeticId[] = ["stripe", "patch", "trimBlue", "packCopper", "collarStar"];
+export const COSMETIC_ORDER: CosmeticId[] = ["stripe", "patch", "trimBlue", "packCopper", "collarStar", "trimMint"];

@@ -6,6 +6,7 @@
  * turns into animation, sound, camera moves and HUD messages. Keeping this pure means every
  * rule of the mission is unit-tested without a browser.
  */
+import { afterInteraction, performPhase6, phase6Interaction } from "./campaign";
 import { ITEMS, RECIPES, type Cost, type ItemId } from "../data/items";
 import { TIPS } from "../data/story";
 import type { WorldObject } from "../data/world";
@@ -22,7 +23,10 @@ export function costText(cost: Cost): string {
 }
 
 export function getInteraction(o: WorldObject, s: GameState, ctx: InteractionContext): Interaction | null {
-  // Phase 4 first: new kinds, plus Mission 04 behaviour of a few older objects (battery, habitat...).
+  // Phase 6 first (Chapters 6-8 and R-2), then Phase 4 (base) behaviour.
+  const p6 = phase6Interaction(o, s, ctx);
+  if (p6 !== undefined) return p6;
+  // Phase 4: new kinds, plus Mission 04 behaviour of a few older objects (battery, habitat...).
   const p4 = phase4Interaction(o, s, ctx);
   if (p4 !== undefined) return p4;
   const powered = isPowered(s);
@@ -122,12 +126,15 @@ function powerCheck(s: GameState, wasPowered: boolean, fx: Effect[]): void {
 /** Applies E on an object. Mutates `s`. Returns effects for presentation (empty if nothing happened). */
 export function performInteraction(o: WorldObject, s: GameState, ctx: InteractionContext): Effect[] {
   const fx = performInteractionInner(o, s, ctx);
+  fx.push(...afterInteraction(o, s));
   // Phase 4: the science journal follows achievements (a quiet caption, never a pop-up).
   for (const id of syncScience(s)) fx.push({ type: "science", id });
   return fx;
 }
 
 function performInteractionInner(o: WorldObject, s: GameState, ctx: InteractionContext): Effect[] {
+  const p6 = performPhase6(o, s, ctx);
+  if (p6 !== undefined) return p6;
   const p4 = performPhase4(o, s, ctx);
   if (p4 !== undefined) return p4;
   const fx: Effect[] = [];

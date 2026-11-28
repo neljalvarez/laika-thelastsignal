@@ -13,6 +13,7 @@
  */
 import { CONSUMERS, ENGINEERING, FACILITIES, OPTIONAL_SYSTEMS, type FacilityId, type OptionalSystem, type SurvivalMode } from "../data/engineering";
 import { isPowered, SOLAR_PANELS, type GameState } from "./state";
+import { weatherSun } from "./weather";
 
 export interface PowerStatus {
   /** Sunlight factor (1 = clear sky; lower during the Lights Out haze). */
@@ -84,7 +85,8 @@ export function capacity(mode: SurvivalMode): number {
 }
 
 export function sunFactor(s: GameState, mode: SurvivalMode): number {
-  return hazeActive(s) ? ENGINEERING.hazeSun[mode] : 1;
+  // Phase 6: time of day and dust in the air also dim the panels (systems/weather.ts).
+  return hazeActive(s) ? ENGINEERING.hazeSun[mode] : weatherSun(s);
 }
 
 /** PU from the array: clean panels give full output, Lights Out dust leaves a trickle. */

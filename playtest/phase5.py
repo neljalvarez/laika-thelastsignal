@@ -477,7 +477,7 @@ async def scenario_K(p):
     await pg.wait_for_timeout(400)
     ov = await pg.evaluate(OVERLAP_JS)
     ok("objective box does not cover the touch buttons", not ov["hit"], str(ov))
-    act = pg.locator(".touch [data-action='interact'], .touch .btn-interact").first
+    act = pg.locator(".t-act").first
     if await act.count():
         await act.tap()
     else:

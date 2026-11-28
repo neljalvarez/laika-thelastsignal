@@ -120,6 +120,8 @@ export function cosmeticUnlocked(s: GameState, id: CosmeticId): boolean {
       return (s.inventory.sample ?? 0) >= total("sample");
     case "collarStar":
       return s.science.length >= 8;
+    case "trimMint":
+      return s.adv.activities.includes("done:survey");
   }
 }
 

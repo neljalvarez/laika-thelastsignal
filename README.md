@@ -12,7 +12,9 @@ What you can play today: **Mission 00: First Pawprints** (a 1–2 minute guided 
 **Mission 02: Beneath the Red** (the Frozen Depths) and **Mission 03: Echoes Above** (Echo Ridge), across five
 connected regions, and, new in Phase 4, **Mission 04: A Place to Call Home** (restore the outpost's power, life
 support, water, greenhouse and radiation shelter), and, new in Phase 5, **Chapter 5: Built to Explore** with a
-workbench, five pieces of equipment Laika wears, and a much calmer, simpler screen. It is the standalone successor to the original NASA Space Apps strategy game
+workbench, five pieces of equipment Laika wears, and a much calmer, simpler screen. **Phase 6 finishes the
+story:** Rover R-2 becomes Laika's companion, Mars gets a day-night cycle and a dust storm, the crawler drives
+1,200 km to the **Northern Frontier**, and Chapters 6–8 end with Laika going home. It is the standalone successor to the original NASA Space Apps strategy game
 [`laikamars-nasa`](https://github.com/neljalvarez/laikamars-nasa), which is left untouched.
 
 > **Fiction notice.** This is an alternate-history story inspired by Laika, the first animal to orbit the Earth
@@ -70,6 +72,33 @@ scenarios A–K and `phase4.py` runs Phase 4 scenarios A–M.
 Any static host works: upload the contents of `dist/`. Asset paths are relative (`base: "./"`).
 
 ## What's in the game
+
+### Phase 6: the complete adventure
+
+- **The whole campaign:** Prologue, then eight chapters. Only the last one ends with a completion screen
+  (*LAIKA MADE IT HOME*); after it, Mars stays open to explore and the ending can be replayed.
+- **Chapter 6 – A Friend in the Dust.** The new beacon hears a rover ping. Laika repairs **R-2**, a small search
+  rover with expressive eyes, and asks it for help for the first time ("Ask R-2"). Then a scripted **dust storm**
+  rolls in: "Find shelter." Laika and R-2 wait it out in the survey tunnel.
+- **Chapter 7 – Where the Lights Go North.** The expedition crawler drives 1,200 km north in a short travel scene.
+  In the **Northern Frontier** (pale ice, frosted machines, a distant observatory), Laika sniffs out the missing
+  lamp of an old line of navigation lights, and the lights come on across the landscape. A two-paw door (R-2
+  holds a panel while Laika pulls the lever) and R-2's scan of a frozen instrument lead up to a lookout.
+- **Chapter 8 – The Last Signal.** In the Lantern Observatory Laika sweeps the panels, R-2 links up, the dish is
+  aimed, and the signal is answered: *"Laika?" "We found you."* She lights the landing pad, a recovery ship
+  lands, and a short, skippable ending takes her (and R-2) home, closing with a text dedication to the real Laika.
+- **R-2, the companion:** it follows Laika, waits, catches up and reappears safely if it can't follow (it can never
+  get stuck or fail a mission). It reacts to barks, discoveries, checkpoints and the greenhouse. There is no
+  command menu: near something R-2 can help with, the prompt just says "Ask R-2".
+- **Dynamic Mars:** after Chapter 4, a fictional, accelerated day cycle (sunset, dusk, starry night, sunrise) and
+  the odd dusty day. Dust and night dim the solar panels, and the battery covers the gap. Weather never hurts
+  Laika or blocks a route. New settings: **Stable lighting** and **Reduced weather effects**.
+- **Optional:** five activities (R-2's rock survey, a hidden ice room, an ice viewpoint for Thruster Boots, a
+  greenhouse visit with R-2, and a lost crew recording), secrets (an old rover with a joke, a wind sensor that
+  answers a bark), a new look for Laika and new souvenirs in her room (R-2's dock, a northern patch, a tiny
+  observatory, a rock garden, a flower pot).
+- Waypoints no longer point through walls: with no route, the marker heads for the reachable spot closest to the
+  goal, or hides and lets the short hint speak. Save format v6 migrates every earlier save.
 
 ### Phase 5: simpler to play, gear to build
 
@@ -190,8 +219,8 @@ Any static host works: upload the contents of `dist/`. Asset paths are relative 
 - [ROADMAP.md](ROADMAP.md): future phases.
 - [ASSET_CREDITS.md](ASSET_CREDITS.md): where every asset and fact comes from.
 - [PHASE_1_HANDOFF.md](PHASE_1_HANDOFF.md), [PHASE_2_HANDOFF.md](PHASE_2_HANDOFF.md),
-  [PHASE_3_HANDOFF.md](PHASE_3_HANDOFF.md), [PHASE_4_HANDOFF.md](PHASE_4_HANDOFF.md) and
-  [PHASE_5_HANDOFF.md](PHASE_5_HANDOFF.md): status, test results,
+  [PHASE_3_HANDOFF.md](PHASE_3_HANDOFF.md), [PHASE_4_HANDOFF.md](PHASE_4_HANDOFF.md),
+  [PHASE_5_HANDOFF.md](PHASE_5_HANDOFF.md) and [PHASE_6_HANDOFF.md](PHASE_6_HANDOFF.md): status, test results,
   known issues and how to continue.
 
 ## Credits

@@ -5,6 +5,7 @@ import { AudioManager } from "./audio/AudioManager";
 import { VIEW_H, VIEW_W } from "./config/constants";
 import { InputManager } from "./input/InputManager";
 import { BootScene } from "./scenes/BootScene";
+import { EndingScene } from "./scenes/EndingScene";
 import { GameScene } from "./scenes/GameScene";
 import { TitleScene } from "./scenes/TitleScene";
 import { browserStore } from "./systems/save";
@@ -41,7 +42,7 @@ const game = new Phaser.Game({
   input: { keyboard: false, gamepad: false, touch: true, mouse: true },
   audio: { noAudio: true },
   fps: { target: 60, smoothStep: true },
-  scene: [BootScene, TitleScene, GameScene],
+  scene: [BootScene, TitleScene, GameScene, EndingScene],
 });
 
 /** Keeps the HTML overlay exactly on top of the letterboxed canvas and scales its text to fit. */

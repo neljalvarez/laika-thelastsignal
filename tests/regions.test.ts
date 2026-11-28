@@ -32,10 +32,10 @@ function stateWith(flags: Partial<GameState["flags"]>, aims?: Record<string, num
 }
 
 describe("region registry", () => {
-  it("registers the three maps and five numbered regions", () => {
-    expect(MAP_IDS).toEqual(["surface", "depths", "ridge"]);
+  it("registers the four maps and six numbered regions (Phase 6 adds the Northern Frontier)", () => {
+    expect(MAP_IDS).toEqual(["surface", "depths", "ridge", "north"]);
     const nums = MAP_IDS.flatMap((m) => MAPS[m].regions.map((r) => r.regionNo));
-    expect(new Set(nums)).toEqual(new Set([1, 2, 3, 4, 5]));
+    expect(new Set(nums)).toEqual(new Set([1, 2, 3, 4, 5, 6]));
   });
 
   it("object ids are unique across every map", () => {

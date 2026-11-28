@@ -3,6 +3,7 @@
  * syncFromState() makes the visuals match the simulation; event methods add the satisfying
  * one-off animations (power flowing down the cables, a module clicking into place...).
  */
+import { adventureTexture } from "./adventureLook";
 import Phaser from "phaser";
 import { INTERACT_RANGE, TILE } from "../config/constants";
 import { connectionFor } from "../data/regions/registry";
@@ -54,6 +55,8 @@ const TRANSIT_TEX: Record<string, string> = {
   ridge_hatch: "ridge_hatch",
   ridge_cable: "cable_car",
   station_cable: "cable_dock",
+  crawler: "crawler",
+  crawler_north: "crawler",
 };
 
 /** Machines whose lights / glints catch the headlamp beam in dark maps. */
@@ -278,6 +281,14 @@ export class ObjectsView {
       case "stairs":
         v.sprite = img("ladder", DEPTH.propsBack - 1);
         break;
+      // ---- Phase 6 ----
+      case "adventure":
+        v.sprite = img(o.p6 === "rescueShip" ? "rescue_ship" : "r2_post", o.p6 === "padMarker" ? DEPTH.tiles + 1 : DEPTH.propsBack);
+        if (o.p6 === "navLight" || o.p6 === "padLight") {
+          // A warm glow that comes on with the light (the Chapter 7 cascade, the landing pad).
+          v.extra.push(s.add.image(x, y - (o.p6 === "navLight" ? 27 : 11), "glow").setDepth(DEPTH.fx).setTint(o.p6 === "navLight" ? 0xffe27a : 0xff6a5a).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(0.7));
+        }
+        break;
     }
     if (this.mapDef.theme.dark && GLINT_KINDS.has(o.kind)) this.glintPoints.push({ x: x + 5, y: y - (v.sprite?.height ?? 16) + 4 });
     this.views.set(o.id, v);
@@ -328,6 +339,17 @@ export class ObjectsView {
         case "beacon":
           tex(st.flags.demoComplete ? "beacon_on" : "beacon_off");
           break;
+        case "rover":
+          // Phase 6: once restored, R-2 drives with Laika (CompanionView) and the wreck is gone.
+          v.sprite?.setVisible(!st.flags.r2Restored);
+          break;
+        case "adventure": {
+          const k = adventureTexture(o, st);
+          if (v.sprite && k && v.sprite.texture.key !== k) v.sprite.setTexture(k);
+          v.sprite?.setVisible(!!k && !(o.p6 === "rescueShip" && this.shipHidden));
+          if (v.extra[0]) (v.extra[0] as Phaser.GameObjects.Image).setAlpha(k === "navlight_on" || k === "pad_light_on" ? 0.55 : 0);
+          break;
+        }
         default:
           this.syncRegionObject(v, st);
           break;
@@ -338,6 +360,9 @@ export class ObjectsView {
     if (powered && !this.poweredShown) this.showPower(false);
     if (st.flags.commsOnline) this.startReceiverBlink();
   }
+
+  /** Phase 6: the ship is hidden while its landing is animated by the scene. */
+  shipHidden = false;
 
   /** Phase 5: things that only exist for Laika once she has the right gear (booster caches, survey marks). */
   syncGear(st: GameState): void {

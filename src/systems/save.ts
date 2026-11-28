@@ -14,7 +14,10 @@ import { ENGINEERING, SUIT } from "../data/engineering";
 import { SCIENCE_IDS } from "../data/science";
 import { syncScience } from "./facilities";
 import { EQUIPMENT_ORDER, COSMETIC_ORDER, GEAR } from "../data/equipment";
-import { ALL_FLAGS, createEngState, createGearState, createNewState, RELAY_START_AIM, SOLAR_PANELS, STATE_VERSION, type AbilityId, type FlagId, type GameState } from "./state";
+import { DISH_TARGET, OBS_PANELS } from "../data/companion";
+import { ACTIVITY_MARKS } from "../data/activities";
+import { WEATHER } from "../data/weather";
+import { ALL_FLAGS, createAdvState, createEngState, createGearState, createNewState, RELAY_START_AIM, SOLAR_PANELS, STATE_VERSION, type AbilityId, type FlagId, type GameState } from "./state";
 
 export interface KeyValueStore {
   getItem(key: string): string | null;
@@ -82,6 +85,12 @@ export function migrate(raw: Record<string, unknown>): Record<string, unknown> |
     data = { ...data, version: 5, gear: createGearState() };
     v = 5;
   }
+  // v5 -> v6 (Phase 6): the rest of the adventure. Nothing changes for a Phase 5 player; a finished
+  // Chapter 5 continues into Chapter 6 by itself.
+  if (v === 5) {
+    data = { ...data, version: 6, adv: createAdvState() };
+    v = 6;
+  }
   if (v === STATE_VERSION) return data;
   return null; // unknown / future version: incompatible
 }
@@ -143,6 +152,15 @@ export function sanitize(raw: Record<string, unknown>): GameState {
   const eq = (v: unknown) => [...new Set(strArray(v).filter((id) => (EQUIPMENT_ORDER as string[]).includes(id) && id !== "boots"))] as GameState["gear"]["built"];
   const bp = [...new Set(["boots", ...strArray(g.blueprints).filter((id) => (EQUIPMENT_ORDER as string[]).includes(id))])] as GameState["gear"]["blueprints"];
   s.gear = { ...createGearState(), built: eq(g.built), blueprints: bp, wear: [...new Set(strArray(g.wear).filter((id) => (COSMETIC_ORDER as string[]).includes(id)))] as GameState["gear"]["wear"] };
+  // Phase 6: the adventure block (time of day, final puzzle, activities, ending count).
+  const a = isObj(raw.adv) ? raw.adv : {};
+  s.adv = {
+    clockMs: num(a.clockMs, 0, WEATHER.dayMs * 1000, 0),
+    obsSwept: [...new Set(strArray(a.obsSwept).filter((id) => OBS_PANELS.includes(id)))],
+    dishAim: Math.round(num(a.dishAim, 0, 3, 0)),
+    activities: [...new Set(strArray(a.activities).filter((id) => ACTIVITY_MARKS.has(id)))],
+    endings: Math.round(num(a.endings, 0, 999, 0)),
+  };
   // Tutorial record: anything unreadable recovers to "skipped" so a broken record can never trap
   // the player in Mission 00 or lock them out of the campaign.
   const t = isObj(raw.tutorial) ? raw.tutorial : null;
@@ -269,7 +287,7 @@ function repairOnce(s: GameState): string[] {
     fixed.push("sniff unlocked");
   }
   for (const m of MAP_IDS) {
-    const been = m === "surface" || (m === "depths" && f.depthsReached) || (m === "ridge" && f.ridgeReached);
+    const been = m === "surface" || (m === "depths" && f.depthsReached) || (m === "ridge" && f.ridgeReached) || (m === "north" && f.northReached);
     if (been && !s.discovered.maps.includes(m)) s.discovered.maps.push(m);
   }
 
@@ -341,6 +359,53 @@ function repairOnce(s: GameState): string[] {
   imply(f.seismometerRead, "canyonPostFixed", "seismometer read implies post fixed");
   // Phase 4 mission items: one each, never lost while still needed, gone once installed.
   const marker = (id: string) => s.seen.includes(`took:${id}`);
+  // ---- Phase 6: Chapters 6-8. Later milestones imply earlier ones; the lamp is unique. ----
+  const chain: Array<[keyof typeof f, keyof typeof f]> = [
+    ["storyComplete", "shipLanded"],
+    ["shipLanded", "markerCleared"],
+    ["markerCleared", "padLights"],
+    ["padLights", "contactMade"],
+    ["contactMade", "obsAligned"],
+    ["contactMade", "obsLink"],
+    ["contactMade", "obsPower"],
+    ["obsPower", "obsEntered"],
+    ["obsLink", "obsEntered"],
+    ["obsAligned", "obsEntered"],
+    ["obsEntered", "lookoutReached"],
+    ["lookoutReached", "coreScanned"],
+    ["coreScanned", "northDoorOpen"],
+    ["northDoorOpen", "northDoorR2"],
+    ["northDoorOpen", "lightsRestored"],
+    ["lightsRestored", "lampFound"],
+    ["lampFound", "northReached"],
+    ["northReached", "northBriefed"],
+    ["northBriefed", "stormDone"],
+    ["stormDone", "stormSheltered"],
+    ["stormSheltered", "stormStarted"],
+    ["stormStarted", "r2Scanned"],
+    ["r2Scanned", "r2Restored"],
+    ["r2Restored", "r2Signal"],
+    ["r2Signal", "m5Complete"],
+  ];
+  for (const [later, earlier] of chain) imply(f[later], earlier, `${later} implies ${earlier}`);
+  if (where === "north") imply(true, "northReached", "saved in the north");
+  if (f.obsPower) for (const id of OBS_PANELS) if (!s.adv.obsSwept.includes(id)) s.adv.obsSwept.push(id);
+  if (f.obsAligned) s.adv.dishAim = DISH_TARGET;
+  if (f.r2Restored && s.inventory.roverPart < 2) {
+    s.inventory.roverPart = 2; // R-2 was repaired with two parts; never show fewer
+    fixed.push("rover parts");
+  }
+  if (f.northReached && !s.discovered.maps.includes("north")) s.discovered.maps.push("north");
+  if (f.lightsRestored && s.inventory.navLamp > 0) {
+    s.inventory.navLamp = 0;
+    fixed.push("removed installed lamp");
+  } else if (!f.lightsRestored && (f.lampFound || s.collected.includes("nav_lamp")) && s.inventory.navLamp < 1) {
+    s.inventory.navLamp = 1;
+    fixed.push("restored lost lamp");
+  }
+  if (s.inventory.navLamp > 1) s.inventory.navLamp = 1;
+  if (f.lampFound && !s.collected.includes("nav_lamp")) s.collected.push("nav_lamp");
+
   const unique = (item: "regulator" | "recyclerPart" | "waterCoupling" | "seeds" | "powerCell" | "navBeacon", usedUp: boolean, gotIt: boolean) => {
     if (usedUp && s.inventory[item] > 0) {
       s.inventory[item] = 0;

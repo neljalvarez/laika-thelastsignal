@@ -160,6 +160,27 @@ export const SCIENCE: ScienceEntry[] = [
     unlockedBy: "Heard the mysterious signal at the Ares Station.",
     source: { label: "NASA Science: Speaking Percy's language", url: "https://science.nasa.gov/missions/mars-2020-perseverance/speaking-percys-language-how-to-talk-so-perseverance-will-listen/" },
   },
+  // ---- Phase 6 ----
+  {
+    id: "polar_layers",
+    category: "water",
+    title: "Ice in layers",
+    short: "Mars' north pole has a cap of water ice, built up in thin layers of ice and dust, like a layer cake.",
+    more: "These north polar layered deposits are kilometres thick and about 1,000 km across. Each layer records the climate of its time, a bit like ice cores on Earth.",
+    fiction: "The Lantern Network's station, observatory and navigation lights are made up.",
+    unlockedBy: "Finished R-2's rock survey.",
+    source: { label: "NASA: North Polar Layers of Mars", url: "https://www.nasa.gov/image-article/north-polar-layers-of-mars/" },
+  },
+  {
+    id: "dust_storms",
+    category: "solar",
+    title: "Dust storms",
+    short: "Mars has dust storms. Dust in the air blocks sunlight, so solar panels make less power until it clears.",
+    more: "Dust settling on panels is a real problem too: it is why the InSight lander ran out of power in 2022.",
+    fiction: "The storm in the game passes in minutes and never harms Laika; real storms can last weeks.",
+    unlockedBy: "Sheltered from the dust storm with R-2.",
+    source: { label: "NASA: InSight mission ends (dusty panels)", url: "https://www.nasa.gov/?p=285060" },
+  },
 ];
 
 export const SCIENCE_IDS = new Set(SCIENCE.map((e) => e.id));
