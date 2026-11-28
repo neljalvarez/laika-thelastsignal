@@ -32,7 +32,7 @@ export class BaseView {
   private growLamp: Phaser.GameObjects.Image;
   private growGlow: Phaser.GameObjects.Image;
   private pot: Phaser.GameObjects.Image;
-  private decor: Record<"shelf" | "patch" | "photo" | "rover", Phaser.GameObjects.Image>;
+  private decor: Record<keyof ReturnType<typeof habitatDecor>, Phaser.GameObjects.Image>;
   private dome: Phaser.GameObjects.Image;
   private domePlants: Phaser.GameObjects.Image;
   private domeGlow: Phaser.GameObjects.Image;
@@ -77,6 +77,12 @@ export class BaseView {
       patch: s.add.image(56 * TILE + 4, FLOOR_Y - 40, "deco_patch").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
       photo: s.add.image(60 * TILE, FLOOR_Y - 34, "deco_photo").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
       rover: s.add.image(63 * TILE + 4, FLOOR_Y, "deco_rover").setOrigin(0.5, 1).setDepth(DEPTH.propsBack).setVisible(false),
+      // Phase 6
+      r2dock: s.add.image(64 * TILE, FLOOR_Y, "deco_r2dock").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
+      northpatch: s.add.image(57 * TILE + 8, FLOOR_Y - 40, "deco_northpatch").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
+      miniobs: s.add.image(59 * TILE, FLOOR_Y - 31, "deco_miniobs").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
+      rockgarden: s.add.image(55 * TILE + 8, FLOOR_Y, "deco_rockgarden").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
+      flowerpot: s.add.image(61 * TILE, FLOOR_Y, "deco_flowerpot").setOrigin(0.5, 1).setDepth(DEPTH.propsBack - 1).setVisible(false),
     };
 
     // ---- surface: greenhouse dome over the grow room, vent and mast on the habitat roof ----

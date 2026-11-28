@@ -8,7 +8,9 @@
  *    habitat ladder (a portal between the surface and the lower level). The waypoint is a point a
  *    few steps along that path, or the ladder when the path uses it, so the arrow follows the
  *    route around walls instead of pointing through them.
- * 3. No path found (the solver is conservative): fall back to the target itself.
+ * 3. No path found: Phase 6 never points through a wall. It heads for the reachable spot closest to
+ *    the target (an intermediate point to explore from); if Laika is already as close as she can get,
+ *    there is no marker and the objective's short hint does the talking.
  */
 import { findObject, mapOfObject, type MapId } from "../data/regions/registry";
 import { objectPos, type WorldObject } from "../data/world";
@@ -23,7 +25,7 @@ export interface Waypoint {
   y: number;
   /** Object at the waypoint, if it is one (target, lift, ladder). */
   objectId: string | null;
-  kind: "target" | "route" | "portal" | "transit";
+  kind: "target" | "route" | "portal" | "transit" | "partial";
   /** The objective target is on another map. */
   otherMap: boolean;
   /** Steps along the path (rough distance), or -1 when unknown. */
@@ -105,8 +107,9 @@ export function nextWaypoint(g: WorldGrid, s: GameState, map: MapId, at: { col: 
   const start = standAt(g, at.col, at.row);
   if (!goal || !start) return direct;
   const jump = s.abilities.thrusters ? BOOTS_JUMP : BASIC_JUMP;
-  const path = findPath(g, start, goal, jump, portals(map, s, g));
-  if (!path) return direct;
+  const ports = portals(map, s, g);
+  const path = findPath(g, start, goal, jump, ports);
+  if (!path) return closestReachable(g, start, goal, jump, ports, otherMap);
   // A ladder on the way is the next thing to reach.
   for (let i = 1; i < path.length; i++) {
     if (path[i].via) {
@@ -118,9 +121,46 @@ export function nextWaypoint(g: WorldGrid, s: GameState, map: MapId, at: { col: 
       break;
     }
   }
-  if (path.length - 1 <= LOOK_AHEAD) return { ...direct, steps: path.length - 1 };
-  const p = path[LOOK_AHEAD];
+  const flat = path.every((q) => q.r === path[0].r);
+  if (path.length - 1 <= LOOK_AHEAD && (flat || tilesAlong(path, path.length - 1) <= 12)) return { ...direct, steps: path.length - 1 };
+  // Phase 6: point at the next change of level (the next step to climb or drop), or about 10 tiles
+  // along the path, whichever comes first, so long jumps never make the marker skip a climb.
+  let i = 1;
+  for (; i < path.length - 1; i++) {
+    if (path[i].r !== path[0].r) break;
+    if (tilesAlong(path, i) >= 10) break;
+  }
+  const p = path[Math.min(i, path.length - 1)];
   return { x: p.c * 16 + 8, y: (p.r + 1) * 16 - 12, objectId: null, kind: "route", otherMap, steps: path.length - 1 };
+}
+
+function tilesAlong(path: Array<{ c: number; r: number }>, upTo: number): number {
+  let d = 0;
+  for (let k = 1; k <= upTo; k++) d += Math.abs(path[k].c - path[k - 1].c) + Math.abs(path[k].r - path[k - 1].r);
+  return d;
+}
+
+/** Phase 6: the reachable standing cell nearest the goal (rows weigh double: height is the hard part). */
+function closestReachable(g: WorldGrid, start: [number, number], goal: [number, number], jump: JumpAbility, ports: Portal[], otherMap: boolean): Waypoint | null {
+  const seen = new Set<number>([key(start[0], start[1])]);
+  const queue: Array<[number, number]> = [start];
+  const score = (c: number, r: number) => Math.abs(c - goal[0]) + 2 * Math.abs(r - goal[1]);
+  let best = start;
+  let n = 0;
+  while (queue.length && n++ < 20000) {
+    const [c, r] = queue.shift()!;
+    if (score(c, r) < score(best[0], best[1])) best = [c, r];
+    const next = neighbours(g, c, r, jump);
+    for (const p of ports) if (p.from[0] === c && p.from[1] === r) next.push(p.to);
+    for (const [a, b] of next) {
+      const k = key(a, b);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      queue.push([a, b]);
+    }
+  }
+  if (best === start || score(start[0], start[1]) - score(best[0], best[1]) < 3) return null;
+  return { x: best[0] * 16 + 8, y: (best[1] + 1) * 16 - 12, objectId: null, kind: "partial", otherMap, steps: -1 };
 }
 
 /** Nearest standing cell at or just below Laika (she may be mid-jump). */

@@ -1,7 +1,19 @@
 # Roadmap
 
-The project is planned in 11 phases, each defined by its own brief. Every phase builds on the same systems:
+The project was planned in 11 phases; from Phase 6 it follows a revised **eight-phase plan** (Phase 6 combined the
+original dynamic-Mars, story/companion and fun/replayability phases). Every phase builds on the same systems:
 data-driven world, pure simulation, effects, derived objectives, and reachability tests.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Vertical slice | done |
+| 2 | Movement, character polish, onboarding | done |
+| 3 | World expansion (Frozen Depths, Echo Ridge) | done |
+| 4 | Survival, engineering, the base | done |
+| 5 | Crafting, equipment, simplification | done |
+| 6 | The complete adventure: dynamic Mars, R-2, Northern Frontier, Chapters 6–8, ending, optional content | done (this branch) |
+| 7 | Visual polish, audio pass, accessibility audit, performance on real devices | next |
+| 8 | Balancing, human playtesting at scale, bug fixing, release | planned |
 
 ## Done
 
@@ -33,7 +45,22 @@ data-driven world, pure simulation, effects, derived objectives, and reachabilit
   cosmetics, habitat souvenirs, a Journal, Chapter 5 *Built to Explore*, a new main menu and tabbed settings, save
   format v5. See `PHASE_5_HANDOFF.md`.
 
-## Next: priorities for Phase 6
+- **Phase 6: the complete adventure.** Rover R-2 as companion (follow, contextual "Ask R-2", reactions), a
+  scripted dust storm and a fictional day-night cycle tied to solar power, the Northern Frontier region, Chapters
+  6–8, the resolution of the 88-minute signal (the fictional Lantern Search Network), the recovery sequence, a
+  skippable ending with a text dedication, the only completion screen, post-story exploration, five optional
+  activities, secrets, souvenirs, better waypoints, save format v6. See `PHASE_6_HANDOFF.md`.
+
+## Next: priorities for Phases 7 and 8
+
+1. **Blind human playtests of the whole campaign** (procedure in `PHASE_6_HANDOFF.md`). Nothing in Phases 5 or 6
+   has been played by a person yet. Measure real play time (target 30–45 minutes) and where players get lost.
+2. **Phase 7: polish.** A hand-made art pass for the ending and the north, real sound cues for R-2, the storm and
+   the ending (all reused or silent today), and an accessibility audit (screen readers, colour, one-switch).
+3. **Real devices.** Phones (iOS Safari, Android Chrome) and a gamepad; performance numbers so far are headless.
+4. **Phase 8: balance and release.** Day length, solar values at night, storm length, then the release checklist.
+
+## Earlier list: priorities carried into Phase 6 (kept for reference)
 
 1. **Blind human playtests** using the procedure in `PHASE_5_HANDOFF.md`. Phase 5 was driven by one round of
    player feedback ("too much text", "don't know what to do", "Mission 01 feels like the end") but its fixes have

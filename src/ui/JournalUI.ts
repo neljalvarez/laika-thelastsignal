@@ -28,7 +28,7 @@ function btn(label: string, onClick: () => void, cls: string): HTMLButtonElement
 }
 
 /** Story order of the transmissions, for the radio log. */
-const RADIO_ORDER = ["wake", "shipRadio", "receiverInspect", "receiverInspectKnown", "firstSignal", "finalSignal", "relayLogs", "relayAnalysis", "towerTrace", "m4Brief", "m4Final", "m5Brief", "m5Final"];
+const RADIO_ORDER = ["wake", "shipRadio", "receiverInspect", "receiverInspectKnown", "firstSignal", "finalSignal", "relayLogs", "relayAnalysis", "towerTrace", "m4Brief", "m4Final", "m5Brief", "m5Final", "r2Signal", "r2Wake", "stormWarn", "stormOver", "northArrive", "lightsOn", "coreScan", "lookout", "obsArchive", "contact", "landing", "lostRecording"];
 
 export interface JournalView {
   tab: JournalTab;

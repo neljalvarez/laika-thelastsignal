@@ -58,6 +58,10 @@ export interface Settings {
   captions: boolean;
   /** Phase 3: lighter darkness in caves (the Frozen Depths stay readable without the Headlamp). */
   brightCaves: boolean;
+  /** Phase 6: weather effects (full, or fewer particles and a clearer storm). */
+  weatherFx: "full" | "reduced";
+  /** Phase 6: keep daylight all the time (no day/night colour changes). */
+  stableLighting: boolean;
   /** Phase 4: Survival Assistance (suit energy and engineering difficulty). Changeable any time. */
   survival: "relaxed" | "adventure" | "expedition";
   /** Phase 5: how much the game points the way (guided = an arrow that follows the route). */
@@ -81,6 +85,8 @@ export function defaultSettings(prefersReducedMotion = false): Settings {
     textSpeed: "normal",
     captions: true,
     brightCaves: false,
+    weatherFx: "full",
+    stableLighting: false,
     // Phase 5: new players start in Relaxed (no energy to watch); saved choices are kept.
     survival: "relaxed",
     guidance: "guided",
@@ -115,6 +121,8 @@ export function parseSettings(text: string | null, prefersReducedMotion = false)
     textSpeed: ["normal", "slow", "instant"].includes(raw.textSpeed as string) ? (raw.textSpeed as Settings["textSpeed"]) : d.textSpeed,
     captions: typeof raw.captions === "boolean" ? raw.captions : d.captions,
     brightCaves: typeof raw.brightCaves === "boolean" ? raw.brightCaves : d.brightCaves,
+    weatherFx: raw.weatherFx === "reduced" ? "reduced" : "full",
+    stableLighting: typeof raw.stableLighting === "boolean" ? raw.stableLighting : d.stableLighting,
     survival: ["relaxed", "adventure", "expedition"].includes(raw.survival as string) ? (raw.survival as Settings["survival"]) : d.survival,
     guidance: ["guided", "explorer", "minimal"].includes(raw.guidance as string) ? (raw.guidance as Settings["guidance"]) : d.guidance,
     hud: ["simple", "detailed"].includes(raw.hud as string) ? (raw.hud as Settings["hud"]) : d.hud,

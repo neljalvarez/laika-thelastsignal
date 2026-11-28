@@ -112,6 +112,8 @@ const OBJECTS: WorldObject[] = [
     text: ["ECHO RIDGE RELAY ROUTE", "Relays: A (here) - B (platform) - C (?)", "Tower access opens when all relays report in."],
   },
   { id: "relay_a", kind: "relay", col: 19, row: 58, label: "Relay A", symbol: "tri", aim: 3 },
+  // Phase 6: one of R-2's survey rocks (optional activity).
+  { id: "formation_ridge", kind: "adventure", p6: "formation", col: 25, row: 58, label: "layered rock" },
   {
     id: "rover_wheel",
     kind: "buried",

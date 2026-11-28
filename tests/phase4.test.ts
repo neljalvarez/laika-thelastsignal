@@ -593,8 +593,8 @@ describe("Mission 04: A Place to Call Home", () => {
 });
 
 describe("saves (v4) and migration", () => {
-  it("is version 5 (Phase 5 added the workbench)", () => {
-    expect(STATE_VERSION).toBe(5);
+  it("is version 6 (Phase 5 added the workbench, Phase 6 the rest of the adventure)", () => {
+    expect(STATE_VERSION).toBe(6);
   });
 
   it("a completed Phase 3 (v3) save continues into Mission 04 with everything kept", () => {

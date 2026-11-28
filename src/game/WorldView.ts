@@ -119,7 +119,7 @@ export class WorldView {
     this.refreshCollision();
 
     // Secret walls: draw the map's rock over the hidden room.
-    const wall = this.mapDef.id === "depths" ? T.FrostRock : this.mapDef.id === "ridge" ? T.RidgeRock : T.Rock;
+    const wall = this.mapDef.id === "depths" || this.mapDef.id === "north" ? T.FrostRock : this.mapDef.id === "ridge" ? T.RidgeRock : T.Rock;
     for (const sec of this.mapDef.secrets) {
       for (let r = sec.rect.y0; r <= sec.rect.y1; r++)
         for (let c = sec.rect.x0; c <= sec.rect.x1; c++) this.secretLayer.putTileAt(this.rockIndex(wall, c, r), c, r);
@@ -272,6 +272,12 @@ export class WorldView {
       add("bgd_far", DEPTH.far, 0.1, 0.05, 0);
       add("bgd_mid", DEPTH.mid, 0.25, 0.12, 0);
       add("bgd_near", DEPTH.near, 0.45, 0.2, 0);
+    } else if (theme === "north") {
+      // Phase 6: the Northern Frontier: the ridge's shapes recoloured pale and icy (bgn_*).
+      add("bgn_sky", DEPTH.sky, 0.01, 0, 0);
+      add("bgn_far", DEPTH.far, 0.05, 0.04, 6);
+      add("bgn_mid", DEPTH.mid, 0.15, 0.08, 16);
+      add("bgn_near", DEPTH.near, 0.35, 0.14, 26);
     } else {
       // Echo Ridge is tall: small vertical factors keep the layers on screen at every height.
       add("bgr_sky", DEPTH.sky, 0.01, 0, 0);
@@ -430,7 +436,7 @@ export class WorldView {
   /** Inside a tunnel or cave (used by the camera). */
   isUnderground(x: number, y: number): boolean {
     if (this.mapDef.id === "depths") return true;
-    if (this.mapDef.id === "ridge") return false;
+    if (this.mapDef.id === "ridge" || this.mapDef.id === "north") return false;
     const c = Math.floor(x / TILE);
     const r = Math.floor(y / TILE);
     return this.grid.bg[r]?.[c] === B.Cave && r > 24;
@@ -490,6 +496,12 @@ export class WorldView {
       s.add.image(400, 380, "tower_far").setOrigin(0.5, 1).setScrollFactor(0.3, 0.3).setDepth(DEPTH.spire).setAlpha(0.95);
       const blink = s.add.image(400, 262, "glow").setScrollFactor(0.3, 0.3).setDepth(DEPTH.spire + 1).setTint(0xff5040).setBlendMode(Phaser.BlendModes.ADD).setScale(0.35);
       if (!reducedMotion) s.tweens.add({ targets: blink, alpha: 0.15, duration: 700, yoyo: true, repeat: -1 });
+    }
+    if (this.mapDef.id === "north") {
+      // The observatory, far away but suggested from the camp: the destination is visible early.
+      s.add.image(560, 330, "obs_far").setOrigin(0.5, 1).setScrollFactor(0.3, 0.3).setDepth(DEPTH.spire).setAlpha(0.9);
+      const blink = s.add.image(573, 298, "glow").setScrollFactor(0.3, 0.3).setDepth(DEPTH.spire + 1).setTint(0xffe27a).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
+      if (!reducedMotion) s.tweens.add({ targets: blink, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
     }
     // Atmosphere: drifting frost motes underground, wind-blown dust on the ridge.
     const theme = this.mapDef.theme.particles;

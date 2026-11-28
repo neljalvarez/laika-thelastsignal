@@ -13,7 +13,7 @@
 import type { FlagId, GameState } from "../../systems/state";
 import type { Region, TerrainOp, TileRect, WorldObject } from "../world";
 
-export type MapId = "surface" | "depths" | "ridge";
+export type MapId = "surface" | "depths" | "ridge" | "north";
 
 export interface Section {
   id: string;
@@ -67,7 +67,7 @@ export interface Decor {
 }
 
 export interface MapTheme {
-  backdrop: "surface" | "depths" | "ridge";
+  backdrop: "surface" | "depths" | "ridge" | "north";
   /** Darkness overlay (Frozen Depths). */
   dark: boolean;
   ambience: "outside" | "depths" | "ridge";

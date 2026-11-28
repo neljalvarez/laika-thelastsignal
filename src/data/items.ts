@@ -16,7 +16,9 @@ export type ItemId =
   | "seeds"
   | "powerCell"
   // Phase 5: the Chapter 5 expedition component (unique, never crafted or spent on gear)
-  | "navBeacon";
+  | "navBeacon"
+  // Phase 6: the missing lamp of the northern navigation lights (unique)
+  | "navLamp";
 
 export interface ItemDef {
   id: ItemId;
@@ -144,6 +146,14 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     critical: true,
     alwaysShow: false,
   },
+  navLamp: {
+    id: "navLamp",
+    name: "Beacon Lamp",
+    short: "Beacon Lamp",
+    blurb: "The missing northern light.",
+    critical: true,
+    alwaysShow: false,
+  },
   powerCell: {
     id: "powerCell",
     name: "Power Cell",
@@ -154,7 +164,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
 };
 
-export const ITEM_ORDER: ItemId[] = ["commsModule", "coupling", "relayCell", "regulator", "recyclerPart", "waterCoupling", "seeds", "navBeacon", "powerCell", "metal", "electronics", "sample", "treat", "recording", "roverPart"];
+export const ITEM_ORDER: ItemId[] = ["commsModule", "coupling", "relayCell", "regulator", "recyclerPart", "waterCoupling", "seeds", "navBeacon", "navLamp", "powerCell", "metal", "electronics", "sample", "treat", "recording", "roverPart"];
 
 /** Costs are data, so balancing never touches code. */
 export type Cost = Partial<Record<ItemId, number>>;

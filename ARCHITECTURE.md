@@ -34,6 +34,10 @@ src/
       registry.ts     MAPS, CONNECTIONS (freight lift, survey lift, North Access, cable car), global object lookup
     engineering.ts    Phase 4: facilities, consumers, demand, criticality, and EVERY balance value (ENGINEERING, SUIT)
     science.ts        Phase 4: Science Journal categories and entries (real science, fiction note, source)
+    regions/northernFrontier.ts  Phase 6: Region 06 (terrain, objects, doors that follow the story, landmarks)
+    weather.ts        Phase 6: day length, phase boundaries, sun factors, tints, particle caps
+    companion.ts      Phase 6: R-2 tuning, reactions, observatory constants
+    activities.ts     Phase 6: optional activities and their progress marks
     equipment.ts      Phase 5: the five pieces of equipment (cost in Metal/Circuits, one benefit line, icon,
                       requirement), GEAR effect values, and the five cosmetics with how to unlock them
   systems/            PURE TypeScript simulation (no Phaser, no DOM) - unit-tested
@@ -57,6 +61,10 @@ src/
     worldBuilder.ts   terrain ops -> tile grids
     navigation.ts     tile-level reachability solver (level validation)
     save.ts           versioned save, sanitize, migrate, repairState (anti soft-lock)
+    campaign.ts       Phase 6: Chapters 6-8 interactions (checked FIRST), objectives' story beats (storm, shelter,
+                      observatory, ending), optional activities (markActivity, afterInteraction)
+    weather.ts        Phase 6: environment(state) -> phase/weather/sun; weatherLook(env, settings); advanceClock
+    companion.ts      Phase 6: R-2 movement on standing cells (stepBody, safeSpot, groundRow), ReactionGate
     chapters.ts       Phase 5: CHAPTERS, chapterOfStage(), autoAdvance() (the next chapter's call arrives by itself)
     crafting.ts       Phase 5: workbench cards and statuses, craft() (validate -> spend once -> Effect[]), equipment
                       effect helpers (sniff/reveal radius, suit max, thruster cost, lamp), cosmetics, lookOf/lookKey
@@ -79,9 +87,12 @@ src/
     SniffFx.ts        pulse ring, pings, direction arrows, tracking rhythm and chevrons, located sparkle
     Lighting.ts       darkness overlay for dark maps: one screen-sized RenderTexture, banded light stamps
     facilityLook.ts   Phase 4, pure: which texture each machine shows, room darkness, surface look (unit-tested)
+    CompanionView.ts  Phase 6: R-2 sprite, eyes, symbols, tasks (drive to an object), hold, light; no physics body
+    WeatherView.ts    Phase 6: screen wash, stars, storm haze, bounded dust emitter
+    adventureLook.ts  Phase 6, pure: texture per Chapter 6-8 object and state
     BaseView.ts       Phase 4: lower-level signs, lamps, status lights, room dimming, pipes/cables with flow,
                       greenhouse dome, vent steam, beacon light, LIGHTS OUT haze tint
-  scenes/             BootScene (generate art) -> TitleScene -> GameScene (orchestrator)
+  scenes/             BootScene (generate art) -> TitleScene -> GameScene (orchestrator) -> EndingScene (Phase 6)
   ui/                 UI.ts (HUD, objective panel, signal meter, captions, transmissions, menus, controls,
                       settings, touch) + TutorialUI.ts (stage card, assist offer, mission title cards)
                       + WorldMapUI.ts (survey-journal world map, HTML/SVG) + BaseUI.ts (Phase 4: suit meter,
@@ -109,6 +120,40 @@ GameScene ── ObjectsView.findTarget() ── getInteraction()  ──> UI.se
 - **No per-frame UI work.** The HTML overlay is updated only on change (prompt key, objective key, inventory).
 - **Derived, not stored.** The objective, "powered", and receiver states are computed from flags, so saves cannot
   drift out of sync with the UI.
+
+## Phase 6: campaign, companion, weather
+
+**Campaign.** Chapters 6-8 follow the same pattern as every mission: flags in `GameState`, an objective derived
+from them (`mission.phase6Objective`), interactions that return `Effect[]` (`campaign.phase6Interaction` /
+`performPhase6`, dispatched before Phase 4's rules), and story beats that happen by themselves
+(`chapters.autoAdvance` -> `startChapter6`, `startChapter7`, `arriveNorth`). Position-based beats (entering the
+storm shelter, entering the observatory) are pure functions (`enterShelter`, `endStorm`, `enterObservatory`)
+called by `GameScene.phase6Checks` twice a second. `afterInteraction` lets optional activities ride on older
+objects (planter, treat, recording) without touching their rules. The ending is `EndingScene`; `finishEnding`
+sets `storyComplete` and counts replays; every reward is derived from flags, so nothing is granted twice.
+
+**Companion.** `systems/companion.ts` moves R-2 over the same standing cells the navigation solver uses: a goal x
+(behind Laika, or a task spot), at most `climbTiles` up per step, falls are fine, and when it cannot follow (gap,
+ladder, too far, stuck for 1.6 s) it reappears at `safeSpot()` beside Laika. `CompanionView` runs that every
+120 ms (not per frame), interpolates the sprite and owns the presentation (eyes, wheel frames, symbols, a soft
+light in dark maps). It has no physics body, so it cannot collide with Laika. It is created on map load when
+`r2Restored`, so it follows through every transition. Holding the Boreal-3 panel is restored on load.
+
+**Weather.** `systems/weather.ts` is pure: `environment(state)` gives the sky phase (from `adv.clockMs`, which only
+advances during free play after Chapter 4), the weather (story first: storm, calm after it, dusk during the
+finale; then a deterministic dusty day) and a solar factor. `engineering.sunFactor` uses it outside LIGHTS OUT.
+`weatherLook(env, settings)` applies Stable lighting, Reduced weather, Reduced motion and dark maps before
+`WeatherView` draws: one MULTIPLY wash, a haze rectangle, 26 stars, and one dust emitter capped at 70 particles.
+Storm ambience reuses the ridge wind via `regions()`.
+
+**Waypoints.** Phase 6 changes two things in `nextWaypoint`. The marker now points at the next change of level on
+the path (or about 10 tiles ahead), so long hops never skip a climb. When there is no path, it goes to the
+reachable cell closest to the goal (`closestReachable`, kind "partial") or shows no marker. It never points
+straight at a target behind a wall.
+
+**Region.** `MapId` gains "north". `MAPS`, `MAP_IDS` and a crawler connection (open after the storm) are added in
+the registry. The travel card is the only special case in `GameScene.travel`. The north backdrop is the ridge
+layers recoloured on canvas at boot (`bgn_*`); the observatory is a far parallax sprite visible from the camp.
 
 ## Phase 5: guidance, chapters, notifications and crafting
 
@@ -283,6 +328,20 @@ GameScene.onTutorialAdvance ──> TutorialUI.show(stage, {device, keys}) + hig
   (later milestones imply earlier ones; the comms module is restored if lost; solar parts topped up if the world can
   no longer supply them). Corrupt or future-version saves are backed up and the title screen says so.
 - Autosave on checkpoints, pickups, repairs, pause, tab hide and every 20 s.
+- **Version 6 (Phase 6).** Adds 23 Chapter 6-8 flags, the `navLamp` item, and an `adv` block:
+  - `clockMs`: time of day;
+  - `obsSwept`: observatory panels;
+  - `dishAim`;
+  - `activities`: progress marks;
+  - `endings`: ending count.
+
+  `migrate` v5 -> v6 adds an empty block, so a finished Chapter 5 continues into Chapter 6 by itself.
+  `sanitize` clamps the numbers and drops unknown panels and marks. `repairState` follows a chain of later
+  milestones implying earlier ones, from `storyComplete` back to `m5Complete`. It also:
+  - fills the swept panels and the dish aim;
+  - keeps the lamp unique;
+  - never lets a repaired R-2 show fewer than 2 rover parts;
+  - adds "north" to the known maps.
 - **Version 5 (Phase 5).** Adds `gear: { built, blueprints, wear }` and four flags (`m5Briefed`, `m5Blueprint`,
   `beaconFound`, `m5Complete`) plus the `navBeacon` item. `migrate` v4 → v5 adds an empty gear block (the Thruster
   Boots stay an ability, so Phase 1–4 boots are kept); `sanitize` keeps only known equipment / cosmetic ids and caps
@@ -321,7 +380,7 @@ GameScene.onTutorialAdvance ──> TutorialUI.show(stage, {device, keys}) + hig
 - **New ability:** add an `AbilityId`, unlock it from an effect, and read it in `Player` / `stepMovement`
   (see `thrusters` for a complete example: recipe → effect → texture swap → air jump).
 - **New mission:** write another `getObjective`-style function over new flags; add `FlagId`s and a save
-  migration step (bump `STATE_VERSION`, now 5, and add a case in `migrate`). Give its stages a prefix and a
+  migration step (bump `STATE_VERSION`, now 6, and add a case in `migrate`). Give its stages a prefix and a
   `CHAPTERS` entry, and start it from `autoAdvance` rather than a console.
 - **New equipment (Phase 5):** add an `EquipmentId` and an `EQUIPMENT` entry (Metal/Circuits only), an icon in
   `EQ_RAW`, an effect helper in `crafting.ts` read where it matters, a pixel change in `art/laika.ts`
@@ -335,7 +394,23 @@ GameScene.onTutorialAdvance ──> TutorialUI.show(stage, {device, keys}) + hig
 
 ## Testing
 
-- `npm test`: 233 unit tests. Phase 5 adds `phase5.test.ts` (36: chapter list and stage mapping, Mission 01 → 02,
+- `npm test`: 276 unit tests. Phase 6 adds `phase6.test.ts` (43). It covers:
+  - the campaign structure, and each chapter's objectives step by step (word budgets included);
+  - R-2's repair: recognising parts the player already found, and the crate's guarantee;
+  - the storm: idempotent, and it only ends after sheltering;
+  - the day cycle and deterministic weather;
+  - solar effects that never reach zero;
+  - weather accessibility looks and settings;
+  - R-2 following, teleporting, and never being left inside terrain from any start;
+  - the north: registration, checkpoints, reachability before and after each door, no dead ends, the
+    boots-only viewpoint;
+  - the companion puzzles and the final transmitter;
+  - the ending once, then replays without duplicate rewards, and post-story exploration;
+  - activities;
+  - waypoints that never point through walls, from several places;
+  - v5 -> v6 migration, corrupted adventure data, interrupted transitions and the unique lamp.
+
+  Phase 5 had 233: Phase 5 adds `phase5.test.ts` (36: chapter list and stage mapping, Mission 01 → 02,
   03 → 04 and 04 → 05 transitions with no console trip, every boundary has a next objective, waypoints through the
   ladder / to the nearest lift / none through locked routes / only on standable cells, notification priority, dedupe,
   merging and caps, safe recipes, crafting success / insufficient parts / no power / no blueprint / duplicates,
@@ -358,5 +433,5 @@ GameScene.onTutorialAdvance ──> TutorialUI.show(stage, {device, keys}) + hig
 - Browser play-tests run in headless Chrome with Playwright driving real keyboard and touch input:
   `playtest/playthrough.py` (Phase 1 route), `playtest/phase2.py` (Phase 2 scenarios A–H) and
   `playtest/phase3.py` (Phase 3 scenarios A–K), `playtest/phase4.py` (Phase 4 scenarios A–M, Mission 04 route
-  updated for Phase 5's merged steps) and `playtest/phase5.py` (Phase 5 scenarios A–O and `SNAP=<label>`
+  updated for Phase 5's merged steps), `playtest/phase6.py` (Phase 6 scenarios A–S) and `playtest/phase5.py` (Phase 5 scenarios A–O and `SNAP=<label>`
   text/HUD measurements). See the handoffs.

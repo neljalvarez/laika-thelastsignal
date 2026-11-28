@@ -183,6 +183,141 @@ export const TRANSMISSIONS: Record<string, Transmission> = {
       { speaker: "SUIT", text: "The workbench has a new plan!" },
     ],
   },
+  // ---------------- Phase 6: Chapters 6-8 ----------------
+  r2Signal: {
+    id: "r2Signal",
+    title: "OUTPOST RADIO",
+    lines: [
+      { speaker: "RADIO", text: "The beacon hears a rover ping. In the canyon!" },
+      { speaker: "SUIT", text: "That's R-2's old wreck. Let's go see." },
+    ],
+    full: [
+      { speaker: "RADIO", text: "Nav beacon sweep: a weak rover heartbeat, Crimson Canyon, by the old wreck." },
+      { speaker: "RADIO", text: "Identifier: R-2. Same rover that hid the radio part for you." },
+      { speaker: "SUIT", text: "It has been waiting out there all this time. Let's go see, Laika." },
+    ],
+  },
+  r2Wake: {
+    id: "r2Wake",
+    title: "ROVER R-2",
+    lines: [
+      { speaker: "R-2", text: "◉ ◉ ...bip? BIP!" },
+      { speaker: "R-2", text: "TARGET FOUND: LAIKA ♥" },
+    ],
+    full: [
+      { speaker: "R-2", text: "Reboot... wheel 3 OK... antenna OK..." },
+      { speaker: "R-2", text: "Mission: FIND AND GUIDE LAIKA. Status: TARGET FOUND." },
+      { speaker: "SUIT", text: "R-2 was looking for you, Laika. It's a search rover!" },
+    ],
+  },
+  stormWarn: {
+    id: "stormWarn",
+    title: "R-2",
+    lines: [
+      { speaker: "R-2", text: "Map found! A crawler goes north." },
+      { speaker: "SUIT", text: "Dust storm coming! Find shelter." },
+    ],
+    full: [
+      { speaker: "R-2", text: "Old route data: an expedition crawler parked at the East Rim. Range: 1,200 km north." },
+      { speaker: "SUIT", text: "And a dust storm is rolling in. The survey tunnel under the mesa will keep us safe." },
+    ],
+  },
+  stormOver: {
+    id: "stormOver",
+    title: "SUIT",
+    lines: [
+      { speaker: "SUIT", text: "Storm's over. You two make a good team." },
+      { speaker: "R-2", text: "bip-bip! ➜ NORTH" },
+    ],
+  },
+  northArrive: {
+    id: "northArrive",
+    title: "NORTHERN FRONTIER",
+    lines: [
+      { speaker: "SUIT", text: "1,200 km north. Ice everywhere." },
+      { speaker: "SUIT", text: "Look, old lights! Follow them." },
+    ],
+    full: [
+      { speaker: "SUIT", text: "The crawler drove all night. We're near the north pole's ice cap now." },
+      { speaker: "SUIT", text: "Those old posts are navigation lights. Someone marked a path here, long ago." },
+    ],
+  },
+  lightsOn: {
+    id: "lightsOn",
+    title: "NAVIGATION LIGHTS",
+    lines: [
+      { speaker: "R-2", text: "◉◉ !!!" },
+      { speaker: "???", text: "...follow the lights, Laika... almost there...", static: true },
+    ],
+  },
+  coreScan: {
+    id: "coreScan",
+    title: "R-2 SCAN",
+    lines: [
+      { speaker: "R-2", text: "Scan: SEARCH NETWORK station. Roof hatch: OPEN." },
+      { speaker: "SUIT", text: "They built all this to find you." },
+    ],
+    full: [
+      { speaker: "R-2", text: "Station BOREAL-3, Lantern Search Network. Task: listen for Laika." },
+      { speaker: "R-2", text: "Crew left long ago. The network kept listening on its own." },
+      { speaker: "SUIT", text: "A whole network, built just to find you. Up through the roof, Laika." },
+    ],
+  },
+  lookout: {
+    id: "lookout",
+    title: "OBSERVATION POINT",
+    lines: [
+      { speaker: "SUIT", text: "The observatory! That's the signal." },
+      { speaker: "???", text: "...Laika, if you hear this... come to the light...", static: true },
+    ],
+    full: [
+      { speaker: "SUIT", text: "There it is: the Lantern Observatory. The 88-minute signal comes from that dish." },
+      { speaker: "???", text: "...this is the Lantern Search Network... recorded message for Laika...", static: true },
+      { speaker: "???", text: "...if you can hear this, girl, come to the light. We will answer...", static: true },
+    ],
+  },
+  obsArchive: {
+    id: "obsArchive",
+    title: "OBSERVATORY",
+    lines: [
+      { speaker: "SUIT", text: "Fix the power, link R-2, aim the dish." },
+      { speaker: "SUIT", text: "Then we answer them." },
+    ],
+  },
+  contact: {
+    id: "contact",
+    title: "TWO-WAY LINK",
+    lines: [
+      { speaker: "VOICE", text: "...Laika?" },
+      { speaker: "VOICE", text: "We found you." },
+    ],
+    full: [
+      { speaker: "VOICE", text: "...Laika? Is that really you?" },
+      { speaker: "VOICE", text: "This is Recovery Ship LANTERN, in orbit. We have your location." },
+      { speaker: "VOICE", text: "We found you. Light the landing pad, and we'll come down." },
+    ],
+  },
+  landing: {
+    id: "landing",
+    title: "RECOVERY SHIP",
+    lines: [
+      { speaker: "VOICE", text: "We see the pad. Coming down!" },
+      { speaker: "R-2", text: "bip... bip-BIP ♥" },
+    ],
+  },
+  lostRecording: {
+    id: "lostRecording",
+    title: "LOST RECORDING",
+    lines: [
+      { speaker: "CREW", text: "Day 400. No sign of her yet." },
+      { speaker: "CREW", text: "We leave the lights on. Always." },
+    ],
+    full: [
+      { speaker: "CREW", text: "Lantern crew log, day 400. Storm season. No sign of her yet." },
+      { speaker: "CREW", text: "Supply ship leaves tomorrow; the network stays and keeps calling every 88 minutes." },
+      { speaker: "CREW", text: "If you ever hear this, Laika: we leave the lights on. Always." },
+    ],
+  },
   m5Final: {
     id: "m5Final",
     title: "OUTPOST RADIO",

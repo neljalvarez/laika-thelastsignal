@@ -355,6 +355,10 @@ function phase3Objective(s: GameState): Objective | null {
   if (m4) return m4;
   const m5 = mission05Objective(s, opt);
   if (m5) return m5;
+  const m6 = phase6Objective(s, opt);
+  if (m6) return m6;
+  const post = postStoryObjective(s);
+  if (post) return post;
   return {
     stage: "m3_complete",
     title: "Explore",
@@ -496,4 +500,95 @@ function mission05Objective(s: GameState, baseOptional: ObjectiveStep[]): Object
   }
   if (!f.beaconFound && count(s, "navBeacon") <= 0) return m5("m5_beacon", "Sniff for the lost beacon", "beacon_cache", "Near the canyon entrance.", "sniff");
   return m5("m5_link", "Take the beacon to the radio", "receiver", "The big dish at the outpost.");
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6: Chapters 6-8. One short line each; R-2 is asked for help by name.
+// ---------------------------------------------------------------------------
+
+export const CHAPTER_6 = "Chapter 6: A Friend in the Dust";
+export const CHAPTER_7 = "Chapter 7: Where the Lights Go North";
+export const CHAPTER_8 = "Chapter 8: The Last Signal";
+
+function phase6Objective(s: GameState, opt: ObjectiveStep[]): Objective | null {
+  const f = s.flags;
+  if (!f.m5Complete) return null;
+  const o = (title: string, stage: string, primary: string, target: string | undefined, hint: string, steps: ObjectiveStep[], action: Objective["action"] = "interact"): Objective => ({
+    stage,
+    title,
+    primary,
+    action,
+    target,
+    steps,
+    optional: opt,
+    hint,
+  });
+  // ---- Chapter 6 ----
+  const s6: ObjectiveStep[] = [
+    { text: "Fix R-2", done: f.r2Restored },
+    { text: "Ask R-2 for help", done: f.r2Scanned },
+    { text: "Shelter from the storm", done: f.stormDone },
+  ];
+  const c6 = (stage: string, primary: string, target: string | undefined, hint: string, action?: Objective["action"]) => o(CHAPTER_6, stage, primary, target, hint, s6, action);
+  if (!f.r2Signal) return c6("m6_call", "Listen to the radio", undefined, "A message is coming in.");
+  if (!f.r2Restored) {
+    if (count(s, "roverPart") < 2) return c6("m6_parts", "Find R-2's spare parts", "r2_crate", "A crate by the wreck.");
+    return c6("m6_fix", "Fix R-2", "rover", "The wreck in the canyon.");
+  }
+  if (!f.r2Scanned) return c6("m6_ask", "Ask R-2 for help", "r2_post", "At R-2's data post.");
+  if (!f.stormSheltered) return c6("m6_shelter", "Find shelter", "storm_shelter", "The tunnel under the mesa.");
+  if (!f.stormDone) return c6("m6_wait", "Rest with R-2", undefined, "The storm is passing.");
+  // ---- Chapter 7 ----
+  const s7: ObjectiveStep[] = [
+    { text: "Ride north", done: f.northReached },
+    { text: "Light the old lights", done: f.lightsRestored },
+    { text: "Open Boreal-3 with R-2", done: f.northDoorOpen },
+    { text: "Reach the lookout", done: f.lookoutReached },
+  ];
+  const c7 = (stage: string, primary: string, target: string | undefined, hint: string, action?: Objective["action"]) => o(CHAPTER_7, stage, primary, target, hint, s7, action);
+  if (!f.northReached) return c7("m7_crawler", "Ride the crawler north", "crawler", "East Rim, past R-2's wreck.");
+  if (!f.lightsRestored) {
+    if (count(s, "navLamp") > 0) return c7("m7_fit", "Fix the dark light", "navlight_3", "The third post.");
+    if (!s.discovered.sections.includes("n_field")) return c7("m7_follow", "Follow the lights", "navlight_3", "East, past the frost.");
+    return c7("m7_lamp", "Sniff for the lost lamp", "nav_lamp", "Near the dark post.", "sniff");
+  }
+  if (!f.northDoorOpen) {
+    if (!f.northDoorR2) return c7("m7_panel", "Ask R-2 to hold the panel", "boreal_r2", "The low panel by the door.");
+    return c7("m7_lever", "Pull the lever", "boreal_lever", "R-2 is holding the panel.");
+  }
+  if (!f.coreScanned) return c7("m7_scan", "Ask R-2 to scan", "core_scanner", "The frozen machine inside.");
+  if (!f.lookoutReached) return c7("m7_lookout", "Climb to the lookout", "lookout", "Up through the roof.");
+  // ---- Chapter 8 ----
+  const s8: ObjectiveStep[] = [
+    { text: "Restore the power", done: f.obsPower },
+    { text: "Link R-2", done: f.obsLink },
+    { text: "Aim the dish", done: f.obsAligned },
+    { text: "Send Laika's location", done: f.contactMade },
+    { text: "Light the landing pad", done: f.padLights && f.markerCleared },
+  ];
+  const c8 = (stage: string, primary: string, target: string | undefined, hint: string, action?: Objective["action"]) => o(CHAPTER_8, stage, primary, target, hint, s8, action);
+  if (f.storyComplete) return null;
+  if (!f.obsEntered) return c8("m8_enter", "Enter the observatory", "obs_archive", "Down the slope, east.");
+  if (!f.obsPower) return c8("m8_power", "Sweep the solar panels", s.adv.obsSwept.includes("obs_panel_1") ? "obs_panel_2" : "obs_panel_1", "Tail sweep!");
+  if (!f.obsLink) return c8("m8_link", "Ask R-2 to link up", "obs_port", "The rover port.");
+  if (!f.obsAligned) return c8("m8_dish", "Point the dish up", "obs_dish", "Match the plaque: ↑");
+  if (!f.contactMade) return c8("m8_send", "Send Laika's location", "obs_monitor", "The radio monitor.");
+  if (!f.padLights || !f.markerCleared) {
+    const next = !s.seen.includes("pad:pad_light_1") ? "pad_light_1" : !f.markerCleared ? "pad_marker" : "pad_light_2";
+    return c8("m8_pad", next === "pad_marker" ? "Sweep the pad marker" : "Light the landing pad", next, "East of the observatory.");
+  }
+  return c8("m8_ship", "Go to the ship", "rescue_ship", "It landed on the pad!");
+}
+
+/** After the ending: the world stays open (a clearly labelled pre-departure exploration state). */
+export function postStoryObjective(s: GameState): Objective | null {
+  if (!s.flags.storyComplete) return null;
+  return {
+    stage: "free",
+    title: "Before departure",
+    primary: "Explore Mars before you leave",
+    steps: [],
+    optional: optionalGoals(s),
+    hint: "The ship waits at the landing pad.",
+  };
 }

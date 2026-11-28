@@ -354,8 +354,9 @@ describe("saves (v3) and migration", () => {
   it("the journal counts optional discoveries across the whole world", () => {
     const j = journal(createNewState());
     // Phase 4 adds the seismometer's recording, R-2's camera (observation platform) and the deep ice core.
-    expect(j.find((e) => e.label === "Golden Treats")?.total).toBe(3);
-    expect(j.find((e) => e.label === "Research recordings")?.total).toBe(3);
+    // Phase 6 adds a treat in the hidden ice room and the lost recording in the frost corridor.
+    expect(j.find((e) => e.label === "Golden Treats")?.total).toBe(4);
+    expect(j.find((e) => e.label === "Research recordings")?.total).toBe(4);
     expect(j.find((e) => e.label === "Rover R-2 parts")?.total).toBe(3);
     expect(j.find((e) => e.label === "Geological samples")?.total).toBe(7);
   });

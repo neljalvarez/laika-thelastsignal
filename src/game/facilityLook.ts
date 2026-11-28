@@ -115,11 +115,18 @@ export function powerFor(s: GameState, mode: SurvivalMode): PowerStatus {
 }
 
 /** Phase 5: souvenirs in Laika's room, each earned by something she did. */
-export function habitatDecor(s: GameState): { shelf: boolean; patch: boolean; photo: boolean; rover: boolean } {
+export function habitatDecor(s: GameState): Record<"shelf" | "patch" | "photo" | "rover" | "r2dock" | "northpatch" | "miniobs" | "rockgarden" | "flowerpot", boolean> {
+  const act = (m: string) => s.adv.activities.includes(m);
   return {
+    // Phase 6 souvenirs (all automatic).
+    r2dock: s.flags.r2Restored,
+    northpatch: act("done:viewpoint") || s.flags.lookoutReached,
+    miniobs: s.flags.storyComplete,
+    rockgarden: act("done:survey"),
+    flowerpot: act("done:garden"),
     shelf: (s.inventory.sample ?? 0) >= 3,
     patch: s.flags.m4Complete,
     photo: (s.inventory.treat ?? 0) >= 1,
-    rover: (s.inventory.roverPart ?? 0) >= 2,
+    rover: (s.inventory.roverPart ?? 0) >= 2 && !s.flags.r2Restored, // the model gives way to R-2's real dock
   };
 }

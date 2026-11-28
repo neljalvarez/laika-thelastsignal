@@ -60,7 +60,7 @@ export function discover(s: GameState, map: MapId, col: number, row: number): Di
     s.flags[flag] = true;
     out.flags.push(flag);
   }
-  const mapFlag: FlagId | null = map === "depths" ? "depthsReached" : map === "ridge" ? "ridgeReached" : null;
+  const mapFlag: FlagId | null = map === "depths" ? "depthsReached" : map === "ridge" ? "ridgeReached" : map === "north" ? "northReached" : null;
   if (mapFlag && !s.flags[mapFlag]) {
     s.flags[mapFlag] = true;
     out.flags.push(mapFlag);

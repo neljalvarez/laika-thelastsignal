@@ -519,6 +519,39 @@ export class UI {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
+  /** Phase 6: a small Skip button during the ending (null hides it). */
+  showSkip(onSkip: (() => void) | null): void {
+    this.skipEl?.remove();
+    this.skipEl = null;
+    if (!onSkip) return;
+    this.skipEl = button("Skip ▶", onSkip, "px-btn secondary small ending-skip");
+    this.root.append(this.skipEl);
+  }
+
+  private skipEl: HTMLButtonElement | null = null;
+
+  /** Phase 6: the one and only game-completion screen (after the story's ending). */
+  showCompletion(o: { title: string; lines: string[]; onContinue: () => void; onReplay: () => void; onCredits: (back: () => void) => void; onMenu: () => void }): void {
+    const card = el("div", "menu-card px-panel complete-final");
+    card.append(el("h2", "", o.title));
+    for (const l of o.lines) card.append(el("p", "", l));
+    const show = () => this.showCompletion(o);
+    card.append(
+      button("Continue exploring", o.onContinue, "px-btn big"),
+      button("Replay ending", o.onReplay, "px-btn secondary"),
+      button("Credits", () => o.onCredits(show), "px-btn secondary"),
+      button("Main menu", o.onMenu, "px-btn secondary"),
+    );
+    this.openScreen(card);
+  }
+
+  /** Phase 6: a short travel card ("1,200 km north..."), gone by itself. */
+  showTravel(text: string, ms: number): void {
+    const t = el("div", "travel-card", text);
+    this.root.append(t);
+    window.setTimeout(() => t.remove(), ms);
+  }
+
   /** Phase 4: opens a game panel (base status, power console, science journal). */
   showCustom(content: HTMLElement): HTMLElement {
     return this.openScreen(content);
@@ -721,7 +754,7 @@ export class UI {
       });
       grid.append(lab, input);
     };
-    const toggle = (label: string, key: "reducedMotion" | "hints" | "assistJumps" | "captions" | "brightCaves", help?: string) => {
+    const toggle = (label: string, key: "reducedMotion" | "hints" | "assistJumps" | "captions" | "brightCaves" | "stableLighting", help?: string) => {
       const id = `set-${key}`;
       const lab = el("label", "", label);
       lab.htmlFor = id;
@@ -734,7 +767,7 @@ export class UI {
       wrap.append(input, el("span", "", help ?? ""));
       grid.append(lab, wrap);
     };
-    const select = <K extends "textScale" | "touchControls" | "textSpeed" | "survival" | "guidance" | "hud">(label: string, key: K, options: Array<[Settings[K], string]>) => {
+    const select = <K extends "textScale" | "touchControls" | "textSpeed" | "survival" | "guidance" | "hud" | "weatherFx">(label: string, key: K, options: Array<[Settings[K], string]>) => {
       const id = `set-${key}`;
       const lab = el("label", "", label);
       lab.htmlFor = id;
@@ -785,6 +818,11 @@ export class UI {
       toggle("Reduced motion", "reducedMotion", "No shakes or pans");
       toggle("Sound captions", "captions", "Text for sounds");
       toggle("Brighter caves", "brightCaves", "Easier to see");
+      toggle("Stable lighting", "stableLighting", "Always daylight");
+      select("Weather effects", "weatherFx", [
+        ["full", "Full"],
+        ["reduced", "Reduced"],
+      ]);
       select("Touch buttons", "touchControls", [
         ["auto", "Automatic"],
         ["on", "Always on"],

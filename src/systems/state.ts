@@ -15,7 +15,7 @@ import type { CosmeticId, EquipmentId } from "../data/equipment";
  * v5: Phase 5 adds Chapter 5 (Mission 05) flags, the workbench `gear` (built equipment, known
  *     blueprints, chosen cosmetics) and the Nav Beacon item.
  */
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 export type FlagId =
   | "checkedShipRadio"
@@ -80,7 +80,33 @@ export type FlagId =
   | "m5Briefed"
   | "m5Blueprint"
   | "beaconFound"
-  | "m5Complete";
+  | "m5Complete"
+  // Phase 6 - Chapter 6: A Friend in the Dust
+  | "r2Signal"
+  | "r2Restored"
+  | "r2Scanned"
+  | "stormStarted"
+  | "stormSheltered"
+  | "stormDone"
+  // Chapter 7: Where the Lights Go North
+  | "northBriefed"
+  | "northReached"
+  | "lampFound"
+  | "lightsRestored"
+  | "northDoorR2"
+  | "northDoorOpen"
+  | "coreScanned"
+  | "lookoutReached"
+  // Chapter 8: The Last Signal
+  | "obsEntered"
+  | "obsPower"
+  | "obsLink"
+  | "obsAligned"
+  | "contactMade"
+  | "padLights"
+  | "markerCleared"
+  | "shipLanded"
+  | "storyComplete";
 
 export const ALL_FLAGS: FlagId[] = [
   "checkedShipRadio",
@@ -142,6 +168,29 @@ export const ALL_FLAGS: FlagId[] = [
   "m5Blueprint",
   "beaconFound",
   "m5Complete",
+  "r2Signal",
+  "r2Restored",
+  "r2Scanned",
+  "stormStarted",
+  "stormSheltered",
+  "stormDone",
+  "northBriefed",
+  "northReached",
+  "lampFound",
+  "lightsRestored",
+  "northDoorR2",
+  "northDoorOpen",
+  "coreScanned",
+  "lookoutReached",
+  "obsEntered",
+  "obsPower",
+  "obsLink",
+  "obsAligned",
+  "contactMade",
+  "padLights",
+  "markerCleared",
+  "shipLanded",
+  "storyComplete",
 ];
 
 export type AbilityId = "sniff" | "sweep" | "thrusters" | "bark" | "headlamp";
@@ -184,6 +233,25 @@ export interface GameState {
   science: string[];
   /** Phase 5 workbench: equipment built, blueprints known, cosmetics worn. */
   gear: GearState;
+  /** Phase 6: the rest of the adventure (time of day, final-puzzle state, activities, ending). */
+  adv: AdvState;
+}
+
+export interface AdvState {
+  /** Fictional time of day: active-play ms into the current day cycle (data/weather.ts). */
+  clockMs: number;
+  /** Observatory solar panels swept clean (Chapter 8). */
+  obsSwept: string[];
+  /** Observatory transmitter direction (0..3, see data/companion.ts). */
+  dishAim: number;
+  /** Optional activities finished (data/activities.ts ids) and their progress marks. */
+  activities: string[];
+  /** Times the ending has been watched (rewards are only given the first time). */
+  endings: number;
+}
+
+export function createAdvState(): AdvState {
+  return { clockMs: 0, obsSwept: [], dishAim: 0, activities: [], endings: 0 };
 }
 
 export interface GearState {
@@ -225,7 +293,7 @@ export function createNewState(): GameState {
   return {
     version: STATE_VERSION,
     flags,
-    inventory: { metal: 0, electronics: 0, commsModule: 0, sample: 0, treat: 0, coupling: 0, relayCell: 0, recording: 0, roverPart: 0, regulator: 0, recyclerPart: 0, waterCoupling: 0, seeds: 0, powerCell: 0, navBeacon: 0 },
+    inventory: { metal: 0, electronics: 0, commsModule: 0, sample: 0, treat: 0, coupling: 0, relayCell: 0, recording: 0, roverPart: 0, regulator: 0, recyclerPart: 0, waterCoupling: 0, seeds: 0, powerCell: 0, navBeacon: 0, navLamp: 0 },
     collected: [],
     abilities: { sniff: false, sweep: true, thrusters: false, bark: true, headlamp: false },
     sweptPanels: [],
@@ -239,6 +307,7 @@ export function createNewState(): GameState {
     eng: createEngState(),
     science: [],
     gear: createGearState(),
+    adv: createAdvState(),
   };
 }
 

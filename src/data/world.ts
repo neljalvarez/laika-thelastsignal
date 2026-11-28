@@ -230,7 +230,31 @@ export type ObjectKind =
   // Phase 4
   | "facility" // a part of the outpost's engineering (see `part` and systems/facilities.ts)
   | "recharge" // suit-energy recharge station
-  | "stairs"; // same-map passage with a short fade (habitat <-> lower level)
+  | "stairs" // same-map passage with a short fade (habitat <-> lower level)
+  // Phase 6
+  | "adventure"; // a Chapter 6-8 object (see `p6` and systems/campaign.ts)
+
+/** Phase 6: what an "adventure" object is (rules in systems/campaign.ts). */
+export type P6Part =
+  | "r2Crate" // spare rover parts by the wreck (guarantees R-2 can be repaired)
+  | "r2Post" // R-2's old data post: the first "Ask R-2"
+  | "shelterSign" // storm shelter in the survey tunnel
+  | "navLight" // northern navigation light post (one is missing its lamp)
+  | "r2Panel" // a rover-height panel R-2 can hold (two-paw door)
+  | "doorLever" // Laika's half of the two-paw door
+  | "coreScanner" // frozen instrument R-2 can scan
+  | "lookout" // the observation point (end of Chapter 7)
+  | "obsPanel" // observatory solar panel (tail sweep)
+  | "obsPort" // observatory rover port (Ask R-2)
+  | "obsDish" // final transmitter (turn to match the plaque)
+  | "obsMonitor" // send Laika's location
+  | "padLight" // landing pad light
+  | "padMarker" // the dusty pad marker (tail sweep)
+  | "rescueShip" // the recovery spacecraft (board = ending)
+  | "formation" // rover survey activity (Ask R-2 to scan)
+  | "viewpoint" // scenic viewpoint activity
+  | "chime" // an old wind sensor that answers a bark (secret)
+  | "oldRover" // a very old rover with a funny screen (secret)
 
 export interface WorldObject {
   id: string;
@@ -264,6 +288,8 @@ export interface WorldObject {
   to?: [col: number, row: number];
   /** Phase 4: a recharge station that only works after a repair (Challenge A). */
   broken?: boolean;
+  /** Phase 6: which Chapter 6-8 part an "adventure" object is. */
+  p6?: P6Part;
 }
 
 export type FacilityPart =
@@ -420,6 +446,13 @@ export const OBJECTS: WorldObject[] = [
     ],
   },
   { id: "comms_module", kind: "buried", col: 180, row: 28, item: "commsModule" },
+  // Phase 6, Chapter 6: a crate of spares beside R-2 (so it can always be repaired) and its data post.
+  { id: "r2_crate", kind: "adventure", p6: "r2Crate", col: 172, row: 28, label: "rover crate" },
+  { id: "r2_post", kind: "adventure", p6: "r2Post", col: 178, row: 28, label: "data post" },
+  { id: "storm_shelter", kind: "adventure", p6: "shelterSign", col: 143, row: 31, label: "storm shelter" },
+  { id: "formation_canyon", kind: "adventure", p6: "formation", col: 160, row: 28, label: "layered rock" },
+  { id: "crawler", kind: "transit", col: 193, row: 24, label: "expedition crawler", link: "crawler" },
+  { id: "cp_crawler", kind: "checkpoint", col: 190, row: 24, label: "Crawler", hidden: true },
   { id: "cp_rim", kind: "checkpoint", col: 192, row: 24, label: "East Rim" },
   {
     id: "sample_gypsum",

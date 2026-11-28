@@ -402,6 +402,136 @@ Five looks (Survey Stripe, Mission Patch, Blue Trim, Copper Pack, Star Collar), 
 Journal's Gear tab, purely visual. Laika's room fills up by itself: a sample shelf (3 samples), the mission patch
 poster (Chapter 4), a photo (a Golden Treat), a rover model (2 rover parts).
 
+## The complete adventure (Phase 6)
+
+### Campaign
+
+| Chapter | Purpose | Memorable moment |
+| --- | --- | --- |
+| Prologue – First Pawprints | learn the controls | the hatch opens |
+| 1 – A Signal in the Silence | the mysterious transmission | the bridge extends across the chasm |
+| 2 – Beneath the Red | underground | the circuit lights the caves |
+| 3 – Echoes Above | trace the signal | the tower trace: "...good girl..." |
+| 4 – A Place to Call Home | restore the outpost | LIGHTS OUT |
+| 5 – Built to Explore | better gear | Laika's gear shows on her |
+| 6 – A Friend in the Dust | restore R-2 | R-2 wakes up, looks at Laika, "TARGET FOUND: LAIKA ♥"; the dust storm |
+| 7 – Where the Lights Go North | the Northern Frontier | the navigation lights come on one by one across the ice |
+| 8 – The Last Signal | answer the signal, go home | "Laika?" / "We found you."; the ship lands |
+
+Each chapter flows into the next with a short toast and a banner. The chapter's "call" stages still belong to the
+chapter that just ended, so the new banner appears when the call actually arrives. Only Chapter 8 ends with a
+completion screen.
+
+### The story's answer (all fiction)
+
+| Earlier clue | What it was |
+| --- | --- |
+| A signal every 88 minutes | The transmission window of the fictional **Lantern Search Network**: it calls her name, then listens. |
+| About 1,200 km north | The Lantern Observatory near the north polar ice. |
+| Older than the station | The network was built to search for Laika before the Ares research station existed. |
+| A voice that knows Laika | Recordings of the search crew, looped by the network ("...is that you, girl?"). |
+| "...keep following..." / "we waited where the lights go north" | The crew left a line of navigation lights to the observatory, and "always left the lights on" (the lost recording). |
+| "...we see your light, Laika..." | The network detected the restored nav beacon. |
+
+R-2 was the network's search rover: wheel 3 jammed, it hid the radio part for Laika and went to investigate the
+signal (its Phase 1 log already says this). Restoring the radio, relays, outpost, beacon, the northern lights and
+the observatory finally completes a two-way link, and a recovery ship in orbit answers. **No earlier transmission
+was reworded.** The archive and the dedication say plainly that the rescue is fiction: the real Laika flew aboard
+Sputnik 2 in November 1957 and did not come home.
+
+### Rover R-2
+
+A small three-wheeled research rover with a screen face. It speaks in beeps, eye shapes (normal, happy, scan,
+sleepy, surprised) and tiny symbols (♥ ! ? z ✿ ◎), with an occasional caption, never long dialogue. It follows
+Laika, stops when she stops, climbs small steps and reappears beside her when it can't follow (gaps, ladders,
+jumps, maps). It never blocks her and can never fail a mission. Its abilities are contextual ("Ask R-2"):
+
+| Ability | Where |
+| --- | --- |
+| Scan | its data post (Ch6), the core scanner (Ch7), survey rocks (optional) |
+| Activate / hold | the Boreal-3 panel (two-paw door), the observatory rover port |
+| Illuminate | a soft light around R-2 in dark caves |
+
+Reactions have a cooldown: a bark (tilts its camera), checkpoints (♥), discoveries (!), landmarks (!!), the
+greenhouse (✿), resting in the shelter (z).
+
+### Dynamic Mars
+
+- **Day cycle** (fictional, accelerated: 6 minutes of active play; a real sol is about 24 h 40 min). It starts after
+  Chapter 4, so early chapters keep their warm daylight. Phases: day, sunset, dusk, night (stars), sunrise. The
+  screen wash is light, terrain always reads, and dark caves keep their own lighting.
+- **Weather:** clear, dusty (one day in three, chosen per day, never random during a mission), the Chapter 6 storm
+  (scripted), and calm air after it.
+- **Engineering:** solar output × time of day × dust (night is a game-balance 40 %, not physics). The battery covers
+  the gap; nothing breaks or undoes a repair.
+- **The storm:** the sky darkens, dust streams across, the wind changes, R-2 beeps nervously, and solar drops. The
+  objective is "Find shelter" with a marker to the survey tunnel. Inside, Laika lies down beside R-2 for a few
+  seconds and the storm passes. Nothing is lost if the player wanders; it waits for them.
+- **Settings:** Stable lighting (always daylight), Weather effects: Reduced (fewer particles, clearer storm), plus
+  the existing Reduced motion (no particles, no bobbing), Brighter caves and Relaxed survival.
+
+### The Northern Frontier
+
+One map, 170 × 40 tiles, read left to right:
+
+1. Northern Camp: the crawler back home, a charger.
+2. Hidden ice room behind the camp's rock knob (secret: a Golden Treat).
+3. Frost Corridor under an ice overhang: a lost recording (sniff), an old rover (secret), an ice survey rock. A
+   Thruster Boots climb leads up to an ice viewpoint (optional).
+4. Beacon Field: four navigation lights, one missing its lamp (sniff, dig, fit). A booster-only survey cache, and a
+   wind sensor that answers a bark.
+5. Boreal-3 station: the two-paw door, R-2's scan of the frozen core scanner, scaffold stairs to the roof hatch.
+6. Lookout: the observatory comes into view (it is already visible far away from the camp).
+7. Lantern Observatory: the search archive, the Laika badge, the final puzzle.
+8. Landing Site: two pad lights, a dusty marker (tail sweep), the recovery ship.
+
+The main route never needs more than a 2-tile hop (unit-tested). Equipment is reused: Sniff (lamp, recording),
+the Signal Booster (cache), Thruster Boots (viewpoint), Bark (wind sensor), Tail Sweep (observatory panels, pad
+marker), the Headlamp (unchanged in caves), and R-2.
+
+### Final puzzle (Chapter 8)
+
+Everything in it was learned earlier: sweep two dusty panels (Chapter 1), Ask R-2 at the rover port (Chapter 6),
+turn the dish to match the plaque ↑ (Chapter 3's relays), then "Send signal". The monitor's prompt shows a
+three-item checklist (Power · R-2 · Dish) only if something is missing. Then: light two pad lights, sweep the
+marker, watch the ship land, walk to it, "Go home".
+
+### Ending and after
+
+A skippable, roughly 30-second sequence:
+1. The ship on the pad, an astronaut waves.
+2. Laika runs to her; R-2 rolls beside them.
+3. Lift-off: Mars shrinks, Earth grows.
+4. A warm room at home where Laika sleeps and R-2 rests beside her.
+5. The text-only dedication.
+
+Then **LAIKA MADE IT HOME** with:
+- Journey complete, discoveries, equipment and secrets;
+- Continue exploring, Replay ending, Credits, Main menu.
+
+"Continue exploring" returns to the landing site in a clearly labelled pre-departure state ("Explore Mars before
+you leave"). Everything is kept, and the ship offers "Replay ending". Rewards come from flags, so replays give
+nothing twice.
+
+### Optional activities
+
+| Activity | How | Reward |
+| --- | --- | --- |
+| Rover survey | Ask R-2 to scan 3 layered rocks (canyon, Echo Ridge, frost corridor) | Survey Trim look, rock garden souvenir, journal entry *Ice in layers* |
+| Hidden ice room | walk into the camp's rock knob | Golden Treat |
+| Ice viewpoint | Thruster Boots climb above the frost corridor | northern patch souvenir |
+| Greenhouse visit | use the planter with R-2 around | R-2's flower pot souvenir |
+| Lost recording | sniff in the frost corridor | radio journal entry *Lost Recording* |
+
+Rover driving was considered and **omitted**: it would need a second movement model and a course, and the brief
+allowed leaving it out.
+
+### Text budget (unchanged from Phase 5)
+
+New objectives are 3–7 words ("Ask R-2 to hold the panel", "Find shelter", "Follow the lights"). Prompts are 1–3
+words ("Ask R-2", "Fit lamp", "Go home"). Radio messages are one or two short lines, with full transcripts in
+Journal → Radio. Enforced by tests.
+
 ## World layout (tiles are 16 px; the world is 240 × 34 tiles)
 
 ```

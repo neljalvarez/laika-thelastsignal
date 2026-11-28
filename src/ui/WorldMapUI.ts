@@ -15,6 +15,7 @@ const PALETTE: Record<MapId, { fill: string; edge: string }> = {
   surface: { fill: "#b5583f", edge: "#f2b38a" },
   depths: { fill: "#3f5a8a", edge: "#a8c8ff" },
   ridge: { fill: "#a8603f", edge: "#ffd0a0" },
+  north: { fill: "#7f93a8", edge: "#e6f2ff" },
 };
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, text?: string): SVGElementTagNameMap[K] {

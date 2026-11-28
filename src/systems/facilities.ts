@@ -49,6 +49,9 @@ function use(s: GameState, item: Parameters<typeof count>[1]): boolean {
 
 const SCIENCE_WHEN: Record<string, (s: GameState) => boolean> = {
   hematite: (s) => s.collected.includes("sample_hematite"),
+  // Phase 6
+  polar_layers: (s) => s.adv.activities.includes("done:survey"),
+  dust_storms: (s) => s.flags.stormDone,
   marsquakes: (s) => s.flags.seismometerRead,
   water_ice: (s) => s.collected.includes("sampler"),
   water_loop: (s) => s.flags.waterRestored,

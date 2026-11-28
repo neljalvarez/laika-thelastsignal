@@ -13,14 +13,15 @@
 import type { GameState } from "../../systems/state";
 import type { WorldObject } from "../world";
 import { ECHO_RIDGE } from "./echoRidge";
+import { NORTHERN_FRONTIER } from "./northernFrontier";
 import { FROZEN_DEPTHS } from "./frozenDepths";
 import { SURFACE } from "./surface";
 import type { Connection, ConnectionEnd, MapDef, MapId } from "./types";
 
 export type { Connection, MapDef, MapId } from "./types";
 
-export const MAPS: Record<MapId, MapDef> = { surface: SURFACE, depths: FROZEN_DEPTHS, ridge: ECHO_RIDGE };
-export const MAP_IDS: MapId[] = ["surface", "depths", "ridge"];
+export const MAPS: Record<MapId, MapDef> = { surface: SURFACE, depths: FROZEN_DEPTHS, ridge: ECHO_RIDGE, north: NORTHERN_FRONTIER };
+export const MAP_IDS: MapId[] = ["surface", "depths", "ridge", "north"];
 
 export const CONNECTIONS: Connection[] = [
   {
@@ -70,6 +71,15 @@ export const CONNECTIONS: Connection[] = [
       notReady: "No power. The tower console is still offline.",
     },
     shortcut: true,
+  },
+  {
+    // Phase 6: the expedition crawler drives 1,200 km north (a short travel scene, not a walk).
+    id: "crawler",
+    name: "Expedition Crawler",
+    a: { map: "surface", object: "crawler", arrive: "cp_crawler", verb: "Ride north" },
+    b: { map: "north", object: "crawler_north", arrive: "cp_north_crawler", verb: "Ride home" },
+    open: (s) => s.flags.stormDone,
+    locked: { a: "Its route data is missing.", b: "" },
   },
 ];
 
